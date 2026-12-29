@@ -691,30 +691,29 @@ function exportRecordPDF(i){
  const fieldTable=(pairs)=>rows(["Field","Details"],pairs.map(([a,b])=>[a,escHTML(b||"—")]));
  let title=current==="Customers"?"Customer Profile":current==="Suppliers"?"Supplier Profile":current==="Products"?"Product Profile":current==="Product Quotations"?"Quotation":current==="Proforma Invoices (PI)"?"Proforma Invoice":current==="Packing Lists (PL)"?"Packing List":"Agency Procurement Agreement";
  let html=`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${escHTML(r.code||title)}</title><style>
- @page{size:A4;margin:12mm}*{box-sizing:border-box}body{font:10px Arial,'Microsoft YaHei',sans-serif;color:#34443D;margin:0;line-height:1.45}
- h1{font-size:13px;font-weight:600;letter-spacing:.2px;color:#244B42;margin:0 0 5px} .cn{font-family:'Microsoft YaHei',Arial,sans-serif;font-weight:400}
- .rule{height:2px;background:#4F8F78;margin:7px 0 14px}.sub{font-size:8px;color:#748279;margin-bottom:10px}
- h2{font-size:9px;font-weight:600;background:#EDF4EF;padding:6px 8px;margin:12px 0 5px;color:#244B42}
-table{
-  width:100%;
-  border-collapse:collapse;
-  border-spacing:0;
-  margin:5px 0 9px;
-  table-layout:fixed;
-  border:0.65pt solid #CBD6CE;
-}
-
-th,td{
-  border:0.65pt solid #CBD6CE!important;
-  padding:6px 7px;
-  text-align:left;
-  vertical-align:top;
-  overflow-wrap:anywhere;
-  font-size:9px;
-}
-th{background:#E7F0E9;font-weight:600;color:#34443D}td{min-height:23px}.meta{font-size:9px;color:#59675F;margin:0 0 9px}.totals{width:58%;margin-left:auto}.totals td:first-child{font-weight:600;background:#F5F7F3}.blank{height:95px;white-space:pre-wrap}.signature td{height:65px}.foot{border-top:1px solid #D9E0DA;margin-top:18px;padding-top:6px;color:#829087;font-size:8px}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}h2{break-after:avoid;page-break-after:avoid}.goods-image{width:42px;height:42px;object-fit:contain;display:block;margin:auto}.goods td.image-cell{width:54px;text-align:center;vertical-align:middle}.goods th:nth-child(1){width:6%}.goods th:nth-child(2){width:10%}.goods th:nth-child(3){width:38%}.goods th:nth-child(4){width:15%}.goods th:nth-child(5){width:15%}.goods th:nth-child(6){width:16%}
- @media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
- </style></head><body><h1>${escHTML(title)}</h1><div class="sub">${current==="Customers"?"CUSTOMER PROFILE":current==="Suppliers"?"SUPPLIER PROFILE":current==="Products"?"PRODUCT PROFILE":current==="Product Quotations"?"QUOTATION":current==="Proforma Invoices (PI)"?"PROFORMA INVOICE":current==="Packing Lists (PL)"?"PACKING LIST":"AGENCY PROCUREMENT AGREEMENT"}</div><div class="rule"></div>`;
+ @page{size:A4;margin:14mm 13mm 15mm}*{box-sizing:border-box}
+body{font:10px Arial,'Microsoft YaHei',sans-serif;color:#35443B;margin:0;line-height:1.5;background:#fff}
+.doc-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 0 10px;border-bottom:1px solid #D8E1D9;margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:9px;color:#526D59;font-weight:700;letter-spacing:1.1px;font-size:15px}
+.brand-mark{width:29px;height:29px;border:1.5px solid #829985;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;color:#607B65;font-size:17px;font-weight:700}
+.brand-sub{font-size:7px;letter-spacing:1.25px;color:#87968A;font-weight:400;margin-top:2px}
+.doc-kind{text-align:right;font-size:7px;letter-spacing:1.15px;color:#89968C;line-height:1.5}
+h1{font-size:19px;font-weight:650;letter-spacing:.1px;color:#405D48;margin:0 0 4px}
+.cn{font-family:'Microsoft YaHei',Arial,sans-serif;font-weight:400}
+.sub{font-size:8px;color:#829087;margin:0 0 12px;letter-spacing:1px}
+.rule{height:2px;background:#8FA591;margin:0 0 14px}
+h2{font-size:9px;font-weight:700;background:#EEF2EE;border-left:3px solid #8FA591;padding:7px 9px;margin:14px 0 6px;color:#4C6651;letter-spacing:.35px}
+table{width:100%;border-collapse:collapse;border-spacing:0;margin:6px 0 11px;table-layout:fixed;border:0.65pt solid #D5DED6}
+th,td{border:0.65pt solid #D5DED6!important;padding:7px 8px;text-align:left;vertical-align:top;overflow-wrap:anywhere;font-size:9px}
+th{background:#E9EFEA;font-weight:650;color:#405348}td{min-height:24px}
+.meta{font-size:9px;color:#59675F;margin:0 0 9px}.totals{width:58%;margin-left:auto}
+.totals td:first-child{font-weight:600;background:#F0F3F0;color:#526B57}.totals tr:last-child td{background:#E7EEE8;font-weight:700;color:#405D48}
+.blank{height:95px;white-space:pre-wrap}.signature td{height:72px}
+.foot{border-top:1px solid #D8E1D9;margin-top:20px;padding-top:7px;color:#89958B;font-size:8px}
+thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}h2{break-after:avoid;page-break-after:avoid}
+.goods-image{width:42px;height:42px;object-fit:contain;display:block;margin:auto}.goods td.image-cell{width:54px;text-align:center;vertical-align:middle}
+.goods th:nth-child(1){width:6%}.goods th:nth-child(2){width:10%}.goods th:nth-child(3){width:38%}.goods th:nth-child(4){width:15%}.goods th:nth-child(5){width:15%}.goods th:nth-child(6){width:16%}
+@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style></head><body><header class="doc-header"><div class="brand"><span class="brand-mark">Z</span><span>ZEVORA<div class="brand-sub">CHINA SOURCING</div></span></div><div class="doc-kind">BUSINESS DOCUMENT<br>ZEVORA · OFFICIAL TEMPLATE</div></header><h1>${escHTML(title)}</h1><div class="sub">${current==="Customers"?"CUSTOMER PROFILE":current==="Suppliers"?"SUPPLIER PROFILE":current==="Products"?"PRODUCT PROFILE":current==="Product Quotations"?"QUOTATION":current==="Proforma Invoices (PI)"?"PROFORMA INVOICE":current==="Packing Lists (PL)"?"PACKING LIST":"AGENCY PROCUREMENT AGREEMENT"}</div><div class="rule"></div>`;
  if(current==="Customers"){
   html+=`<h2>CUSTOMER INFORMATION</h2>`+fieldTable([["Customer Code",r.code],["Customer Name",r.name],["Company",r.company],["Country",r.country],["Contact Person",r.contact],["Email",r.email],["Phone",r.phone],["Address",r.address],["Status",r.status]]);
  }else if(current==="Suppliers"||current==="Products"){
