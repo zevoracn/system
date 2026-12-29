@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - "index.html"
+      - "index-en.html"
+      - "index-zh.html"
       - "package.json"
       - "electron/**"
       - ".github/workflows/build-windows.yml"
