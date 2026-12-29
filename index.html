@@ -381,7 +381,7 @@ function setCurrency(v){currency=v;showToast("報價幣種 / Currency: "+v)}
 function esc(v){
  return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
-function menuText(value){return activeLanguage==="zh-TW"?String(value).split(" / ")[0]:String(value);}
+function menuText(value){return (localStorage.getItem("zevora_language")||"zh-TW")==="zh-TW"?String(value).split(" / ")[0]:String(value);}
 function menuHTML(){
  let out="";
  MENU.forEach(g=>{
