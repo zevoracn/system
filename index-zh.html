@@ -81,6 +81,13 @@ h1{font-size:24px;margin:0;color:var(--green)}
 .filter-group{display:flex;flex:1 1 100%;flex-wrap:wrap;gap:8px;align-items:center;min-width:0;margin-top:2px}
 .filter-select{border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--text);padding:10px 30px 10px 11px;min-width:165px;max-width:240px;flex:1 1 180px;font-size:11px;outline:none}
 .filter-select:focus{border-color:var(--green2)}
+.filter-modal-body{display:flex;flex-direction:column;gap:10px}
+.filter-step-title{font-size:12px;font-weight:bold;color:var(--green);margin-top:8px}
+.filter-modal-select{width:100%;min-height:42px;border:1px solid var(--line);border-radius:7px;padding:10px 12px;background:#fff;color:var(--text);font-size:12px}
+.filter-modal-select:disabled{background:#F5F7F4;color:var(--muted)}
+.filter-condition{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:7px;background:#F8FAF8;font-size:11px}
+.filter-condition-value{display:block;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
+.filter-count{display:inline-block;margin-left:4px;padding:2px 6px;border-radius:12px;background:#E5F0E8;color:var(--green);font-size:10px}
 @media(max-width:700px){.filter-select{min-width:100%;max-width:100%;flex-basis:100%}}
 .table-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;white-space:nowrap}
@@ -472,35 +479,76 @@ function statusHTML(s){
  ["Inactive","Cancelled","Expired"].includes(s)?"inactive":"draft";
  return `<span class="status ${cls}">${esc(s||"Draft")}</span>`;
 }
-function buildFilterControls(key,rows){
- const schema=SCHEMAS[key];
- const filterKeys={
-  Customers:["code","name","company","contact","country","customerSource","customerCategory","status"],
-  Suppliers:["code","name","contact","country","type","categories","status"],
-  Products:["code","name","category","supplier","status"],
-  "Product Quotations":["code","customer","date","currency","status"],
-  "Proforma Invoices (PI)":["code","customer","seller","project","date","currency","incoterms","status"],
-  "Packing Lists (PL)":["code","customer","project","pi","date","status"],
-  "Agency Agreements":["code","customer","agent","date","currency","payment","status"]
- }[key]||["code","name","category","status"];
- const fields=schema?.fields||[];
- const controls=filterKeys.map(fieldKey=>{
-  const field=fields.find(f=>f[0]===fieldKey);
-  if(!field)return "";
-  const label=String(field[1]||fieldKey).split(" / ").slice(-1)[0];
-  const values=new Set();
-  if(field[3])String(field[3]).split(",").forEach(v=>{if(v.trim())values.add(v.trim());});
-  (rows||[]).forEach(record=>{
-   const value=record?.[fieldKey];
-   (Array.isArray(value)?value:[value]).forEach(v=>{
-    if(v!==null&&v!==undefined&&String(v).trim())values.add(String(v).trim());
-   });
+const FILTER_FIELDS={
+ Customers:["code","name","company","country","customerSource","customerCategory","registrationDate","contact","email","status"],
+ Suppliers:["code","name","type","country","contact","email","status","categories"],
+ Products:["code","name","category","supplier","status"],
+ "Product Quotations":["code","customer","date","currency","status"],
+ "Proforma Invoices (PI)":["code","customer","seller","project","date","currency","incoterms","status"],
+ "Packing Lists (PL)":["code","customer","project","pi","date","status"],
+ "Agency Agreements":["code","customer","agent","date","currency","payment","status"]
+};
+let appliedFilterConditions=[];
+let draftFilterConditions=[];
+function filterFieldLabel(key,fieldKey){
+ const field=(SCHEMAS[key]?.fields||[]).find(f=>f[0]===fieldKey);
+ return field?String(field[1]||fieldKey).split(" / ").slice(-1)[0]:fieldKey;
+}
+function getFilterValues(key,fieldKey){
+ const field=(SCHEMAS[key]?.fields||[]).find(f=>f[0]===fieldKey);
+ const values=new Set();
+ if(field?.[3])String(field[3]).split(",").forEach(v=>{if(v.trim())values.add(v.trim());});
+ (DB[key]||[]).forEach(record=>{
+  const value=record?.[fieldKey];
+  (Array.isArray(value)?value:[value]).forEach(v=>{
+   if(v!==null&&v!==undefined&&String(v).trim())values.add(String(v).trim());
   });
-  const sorted=[...values].sort((x,y)=>x.localeCompare(y,undefined,{numeric:true,sensitivity:"base"}));
-  if(!sorted.length)return "";
-  return `<select class="filter-select" data-filter-key="${esc(fieldKey)}" onchange="filterRows()"><option value="">All ${esc(label)}</option>${sorted.map(value=>`<option value="${esc(value)}">${esc(value)}</option>`).join("")}</select>`;
- }).filter(Boolean);
- return controls.length?`<div class="filter-group" aria-label="Filter records">${controls.join("")}</div>`:"";
+ });
+ return [...values].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:"base"}));
+}
+function renderFilterModal(fieldKey="",selectedValue=""){
+ const fields=FILTER_FIELDS[current]||["code","name","status"];
+ const fieldOptions=fields.map(k=>`<option value="${esc(k)}" ${k===fieldKey?"selected":""}>${esc(filterFieldLabel(current,k))}</option>`).join("");
+ const values=fieldKey?getFilterValues(current,fieldKey):[];
+ const valueOptions=values.map(v=>`<option value="${esc(v)}" ${v===selectedValue?"selected":""}>${esc(v)}</option>`).join("");
+ const conditions=draftFilterConditions.map((item,i)=>`<div class="filter-condition"><span><b>${esc(filterFieldLabel(current,item.field))}</b><span class="filter-condition-value">${esc(item.value)}</span></span><button type="button" class="btn btn-light btn-small" onclick="removeDraftFilter(${i})">Remove</button></div>`).join("");
+ openModal(`<div class="modal-head"><h2>篩選資料 / Filter Records</h2><button class="close" type="button" onclick="closeModal()">×</button></div>
+ <div class="filter-modal-body">
+  <div class="filter-step-title">01 · 選擇篩選欄位 / Select Filter Field</div>
+  <select id="filterFieldSelect" class="filter-modal-select" onchange="renderFilterModal(this.value)"><option value="">請選擇欄位 / Select a field</option>${fieldOptions}</select>
+  <div class="filter-step-title">02 · 選擇現有數值 / Select Existing Value</div>
+  <select id="filterValueSelect" class="filter-modal-select" ${!fieldKey||!values.length?"disabled":""}><option value="">請選擇數值 / Select a value</option>${valueOptions}</select>
+  <button type="button" class="btn btn-light" style="margin-top:10px" onclick="addDraftFilter()">＋ 新增條件 / Add Condition</button>
+  ${conditions?'<div class="filter-step-title">已選條件 / Selected Conditions</div>'+conditions:""}
+  <div class="small-help">只可選擇系統現有資料或預設選項，不提供手動輸入。 / Only existing records and predefined options are available.</div>
+ </div>
+ <div class="modal-actions"><button type="button" class="btn btn-light" onclick="resetListFilters()">重置 / Reset</button><button type="button" class="btn" onclick="applyListFilters()">套用篩選 / Apply Filters</button></div>`);
+}
+function openListFilter(){
+ draftFilterConditions=appliedFilterConditions.map(x=>({...x}));
+ renderFilterModal(draftFilterConditions[0]?.field||"",draftFilterConditions[0]?.value||"");
+}
+function addDraftFilter(){
+ const field=document.getElementById("filterFieldSelect")?.value;
+ const value=document.getElementById("filterValueSelect")?.value;
+ if(!field||!value){showToast("請先選擇欄位及現有數值 / Select a field and existing value");return;}
+ if(!draftFilterConditions.some(x=>x.field===field&&x.value===value))draftFilterConditions.push({field,value});
+ renderFilterModal();
+}
+function removeDraftFilter(index){
+ draftFilterConditions.splice(index,1);
+ renderFilterModal();
+}
+function applyListFilters(){
+ appliedFilterConditions=draftFilterConditions.map(x=>({...x}));
+ closeModal();
+ filterRows();
+}
+function resetListFilters(){
+ appliedFilterConditions=[];
+ draftFilterConditions=[];
+ closeModal();
+ filterRows();
 }
 function renderList(key){
  let schema=SCHEMAS[key];
@@ -510,11 +558,15 @@ function renderList(key){
  if(key==="Products")action+=` <label class="btn btn-light" style="display:inline-block">批量導入 / Batch Import<input type="file" accept=".csv,.xlsx,.xls" style="display:none" onchange="importProducts(event)"></label>`;
  let title=schema?.title||key;
  let columns=schema?.columns||[];
+ appliedFilterConditions=[];
+ draftFilterConditions=[];
  document.getElementById("page").innerHTML=heading(title,"資料管理、查詢與維護 / Manage, search and maintain records",action)
  +`<div class="panel"><div class="table-tools">
- <input id="tableSearch" class="search" placeholder="搜索編號、名稱或內容 / Search..." oninput="filterRows()">
- ${buildFilterControls(key,rows)}
- <span class="subtitle">記錄數量 / Records: <b id="recordCount">${rows.length}</b></span>
+ <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;width:100%">
+  <input id="tableSearch" class="search" placeholder="搜索編號、名稱或內容 / Search..." oninput="filterRows()">
+  <button type="button" class="btn btn-light" onclick="openListFilter()">☷ Filter</button>
+  <span class="subtitle">記錄數量 / Records: <b id="recordCount">${rows.length}</b></span>
+ </div>
  </div><div class="table-wrap" id="tableArea">${makeTable(key,rows,columns)}</div></div>`;
 }
 function makeTable(key,rows,columns){
@@ -544,16 +596,19 @@ function makeTable(key,rows,columns){
 function filterRows(){
  const search=document.getElementById("tableSearch");
  const q=(search?.value||"").toLowerCase().trim();
- const activeFilters=[...document.querySelectorAll(".filter-select[data-filter-key]")].filter(el=>el.value);
  const rows=(DB[current]||[]).filter(record=>{
   if(q&&!JSON.stringify(record).toLowerCase().includes(q))return false;
-  return activeFilters.every(filter=>{
-   const value=record?.[filter.dataset.filterKey];
-   return Array.isArray(value)?value.map(x=>String(x)).includes(filter.value):String(value??"")===filter.value;
+  return appliedFilterConditions.every(condition=>{
+   const value=record?.[condition.field];
+   return Array.isArray(value)?value.map(x=>String(x)).includes(condition.value):String(value??"")===condition.value;
   });
  });
- document.getElementById("tableArea").innerHTML=makeTable(current,rows,SCHEMAS[current]?.columns||[]);
- document.getElementById("recordCount").innerText=rows.length;
+ const area=document.getElementById("tableArea");
+ if(area)area.innerHTML=makeTable(current,rows,SCHEMAS[current]?.columns||[]);
+ const count=document.getElementById("recordCount");
+ if(count)count.innerText=rows.length;
+ const filterButton=document.querySelector(".table-tools button[onclick='openListFilter()']");
+ if(filterButton)filterButton.innerHTML="☷ Filter"+(appliedFilterConditions.length?` <span class="filter-count">${appliedFilterConditions.length}</span>`:"");
 }
 function newRecord(){
  editingIndex=null;
