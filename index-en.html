@@ -257,10 +257,14 @@ const SCHEMAS={
    ["phone","電話 / Phone"],
    ["address","地址 / Address"],
    ["company","公司名稱 / Company"],
+   ["customerSource","客戶來源 / Customer Source","select","Social Media,Referral,Email,Trade Show,Other"],
+   ["customerSourceNote","來源備註 / Source Details"],
+   ["customerCategory","客戶分類 / Customer Category","select","Established Repeat Customer,Occasional Customer,Inquiry,Potential Customer,Other"],
+   ["registrationDate","客戶登記時間 / Registration Date","readonly"],
    ["status","狀態 / Status","select","Active,Pending,Inactive"],
    ["notes","內部備注 / Internal Notes","textarea"]
   ],
-  columns:["code","name","company","country","contact","email","status"]
+  columns:["code","name","company","country","customerSource","customerCategory","registrationDate","contact","email","status"]
  },
  "Products":{
   prefix:"ZV-PROD-",title:"產品資料 / Product Management",
@@ -509,6 +513,7 @@ function renderList(key){
  +`<div class="panel"><div class="table-tools">
  <input id="tableSearch" class="search" placeholder="搜索編號、名稱或內容 / Search..." oninput="filterRows()">
  ${key==="Suppliers"?`<select id="categoryFilter" onchange="filterRows()" class="search"><option value="">全部產品類別 / All Categories</option>${PRODUCT_CATEGORIES.map(x=>`<option>${x}</option>`).join("")}</select>`:""}
+ ${key==="Customers"?`<select id="customerSourceFilter" onchange="filterRows()" class="search"><option value="">All Customer Sources</option>${["Social Media","Referral","Email","Trade Show","Other"].map(x=>`<option>${x}</option>`).join("")}</select><select id="customerCategoryFilter" onchange="filterRows()" class="search"><option value="">All Customer Categories</option>${["Established Repeat Customer","Occasional Customer","Inquiry","Potential Customer","Other"].map(x=>`<option>${x}</option>`).join("")}</select>`:""}
  <span class="subtitle">記錄數量 / Records: <b id="recordCount">${rows.length}</b></span>
  </div><div class="table-wrap" id="tableArea">${makeTable(key,rows,columns)}</div></div>`;
 }
@@ -539,7 +544,9 @@ function filterRows(){
  let q=document.getElementById("tableSearch").value.toLowerCase();
  let schema=SCHEMAS[current];
  let cat=document.getElementById("categoryFilter")?.value||"";
- let rows=(DB[current]||[]).filter(r=>JSON.stringify(r).toLowerCase().includes(q)&&(!cat||(Array.isArray(r.categories)?r.categories.includes(cat):String(r.categories||"").split(",").map(x=>x.trim()).includes(cat))));
+ let source=document.getElementById("customerSourceFilter")?.value||"";
+ let customerCategory=document.getElementById("customerCategoryFilter")?.value||"";
+ let rows=(DB[current]||[]).filter(r=>JSON.stringify(r).toLowerCase().includes(q)&&(!cat||(Array.isArray(r.categories)?r.categories.includes(cat):String(r.categories||"").split(",").map(x=>x.trim()).includes(cat)))&&(!source||r.customerSource===source)&&(!customerCategory||r.customerCategory===customerCategory));
  document.getElementById("tableArea").innerHTML=makeTable(current,rows,schema?.columns||[]);
  document.getElementById("recordCount").innerText=rows.length;
 }
@@ -563,15 +570,16 @@ function fieldHTML(f,value,isNew){
  let [key,label,type,options]=f;
  let val=esc(value||"");
  if(key==="code"&&isNew)val=makeCode(current);
+ if(key==="registrationDate")return `<div class="field"><label>${label}</label><input name="${key}" value="${val||"Set automatically when saved"}" readonly></div>`;
  if(key==="code")return `<div class="field"><label>${label}</label><div style="display:flex;gap:7px"><input name="${key}" value="${val}" required><button type="button" class="btn btn-light btn-small" onclick="document.querySelector('[name=code]').value=makeCode(current,editingIndex)">自動分配 / Auto</button></div></div>`;
  if(key==="pi"&&current==="Packing Lists (PL)")return `<div class="field"><label>`+label+`</label><select name="pi"><option value="">請選擇已建立的 PI / Select existing PI</option>${(DB["Proforma Invoices (PI)"]||[]).map(x=>`<option value="${esc(x.code)}" ${String(value||"")===String(x.code)?"selected":""}>${esc(x.code)} · ${esc(x.customer||"")}</option>`).join("")}</select></div>`;
  if(key==="customer"&&current==="Agency Agreements")return `<div class="field"><label>`+label+`</label><input name="customer" type="text" value="${val}" placeholder="輸入委託方公司名稱 / Enter Principal name" required></div>`;
  if(key==="supplier"&&current==="Products")return `<div class="field"><label>${label}</label><select name="supplier"><option value="">請選擇供應商 / Select Supplier</option>${(DB.Suppliers||[]).map(x=>`<option value="${esc(x.code)}" ${value===x.code?"selected":""}>${esc(x.code)} - ${esc(x.name)}</option>`).join("")}</select></div>`;
  if(type==="readonly")return `<div class="field"><label>${label}</label><input class="readonly-field" name="${key}" value="${val}" readonly></div>`;
- if(type==="select")return `<div class="field"><label>${label}</label><select name="${key}">${(options||"").split(",").map(x=>`<option ${value===x?"selected":""}>${esc(x)}</option>`).join("")}</select></div>`;
- if(type==="textarea")return `<div class="field full"><label>${label}</label><textarea name="${key}">${val}</textarea></div>`;
+ if(type==="select")return `<div class="field"><label>${label}</label><select name="${key}" required>${key==="customerSource"||key==="customerCategory"?`<option value="">Select...</option>`:""}${(options||"").split(",").map(x=>`<option value="${esc(x)}" ${value===x?"selected":""}>${esc(x)}</option>`).join("")}</select></div>`;
+ if(type==="textarea")return `<div class="field full"><label>${label}</label><textarea name="${key}" ${/^(notes|memo|remark)$/i.test(key)?"":"required"}>${val}</textarea></div>`;
  if(type==="date")return `<div class="field"><label>${label}</label><div class="date-field-control" onclick="const input=this.querySelector('input[type=date]');if(input&&input.showPicker)input.showPicker()"><span class="date-value">${val||"Select date"}</span><span class="date-icon">▦</span><input name="${key}" type="date" value="${val}" aria-label="${label}" title="Select date" onchange="updateDateFieldDisplay(this)" oninput="updateDateFieldDisplay(this)"></div></div>`;
- return `<div class="field"><label>${label}</label><input name="${key}" type="${type==="number"?"number":"text"}" value="${val}"></div>`;
+ return `<div class="field"><label>${label}</label><input name="${key}" type="${type==="number"?"number":"text"}" value="${val}" ${/^(notes|memo|remark)$/i.test(key)?"":"required"}></div>`;
 }
 function showForm(record){
  let schema=SCHEMAS[current];
@@ -604,6 +612,12 @@ function showForm(record){
  <button type="submit" class="btn">保存資料 / Save Record</button>
  </div></form>`;
  openModal(html);
+ if(current==="Customers"){
+  const source=document.querySelector('[name="customerSource"]');
+  const sourceNote=document.querySelector('[name="customerSourceNote"]');
+  const syncSourceNote=()=>{if(sourceNote){const required=["Social Media","Other"].includes(source?.value);sourceNote.required=required;sourceNote.closest(".field").style.display=source?.value?"":"none";}};
+  source?.addEventListener("change",syncSourceNote);syncSourceNote();
+ }
  if(current==="Proforma Invoices (PI)"&&!piRows.length)addPIRow();
  if(current==="Proforma Invoices (PI)"){renderPIRows();const total=piTotal();if(record){piPaymentState.depositAmount=Number(record.deposit)||total*.3;piPaymentState.balanceAmount=Number(record.balance)||Math.max(0,total-piPaymentState.depositAmount);piPaymentState.depositPercent=total?piPaymentState.depositAmount/total*100:30;piPaymentState.balancePercent=100-piPaymentState.depositPercent;}else{piPaymentState.depositPercent=30;piPaymentState.balancePercent=70;piPaymentState.depositAmount=total*.3;piPaymentState.balanceAmount=total-piPaymentState.depositAmount;}refreshPIPayment();}
  if(current==="Product Quotations"&&!quotationRows.length)addQuotationRow();
@@ -682,8 +696,14 @@ function updateFeeTotals(){const total=feeRows.reduce((a,r)=>a+(+r.subtotal||0),
 
 function saveRecord(e){
  e.preventDefault();
+ const form=document.getElementById("recordForm");
+ if(form){form.querySelectorAll("input:not([type=hidden]):not([readonly]),select,textarea").forEach(el=>{const visible=el.offsetParent!==null;el.required=visible&&!/^(notes|memo|remark)$/i.test(el.name||"");});if(!form.reportValidity())return;}
  let schema=SCHEMAS[current];let data={};
  schema.fields.forEach(f=>{let el=document.querySelector(`[name="${f[0]}"]`);data[f[0]]=el?el.value:"";});
+ if(current==="Customers"){
+  if(["Social Media","Other"].includes(data.customerSource)&&!String(data.customerSourceNote||"").trim()){alert("Please provide source details for Social Media or Other.");return;}
+  data.registrationDate=editingIndex===null?new Date().toLocaleString():(DB[current][editingIndex]?.registrationDate||new Date().toLocaleString());
+ }
  if(current==="Proforma Invoices (PI)"){data.piRows=piRows.map(x=>({...x,amount:(Number(x.quantity)||0)*(Number(x.unitPrice)||0)}));data.items=data.piRows.map(x=>x.product).filter(Boolean).join("\n");data.total=piTotal().toFixed(2);data.deposit=(Number(document.getElementById("piDepositAmount")?.value)||0).toFixed(2);data.balance=(Number(document.getElementById("piBalanceAmount")?.value)||0).toFixed(2);}
  if(current==="Product Quotations"){data.quotationRows=quotationRows.map(x=>({...x}));const goods=quotationRows.reduce((a,r)=>a+(+r.subtotal||0),0);const fee=goods*(Number(data.commissionRate)||0)/100;data.goodsTotal=goods.toFixed(2);data.commissionTotal=fee.toFixed(2);data.total=(goods+fee).toFixed(2);}
  if(current==="Packing Lists (PL)"){
