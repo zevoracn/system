@@ -387,7 +387,13 @@ function setCurrency(v){currency=v;showToast("報價幣種 / Currency: "+v)}
 function esc(v){
  return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
-function menuText(value){return activeLanguage==="en"?toEnglish(String(value)):toTraditionalChinese(String(value).split(" / ")[0]);}
+function menuText(value){
+ const v=String(value);
+ if(activeLanguage!=="en")return toTraditionalChinese(v.split(" / ")[0]);
+ const menuDict={"業務管理":"Business Management","採購管理":"Procurement Management","單據管理":"Document Management","系統管理":"System Management","業務總覽":"Dashboard","客戶管理":"Customer Management","供應商管理":"Supplier Management","產品資料":"Product Management","產品報價":"Product Quotations","形式發票":"Proforma Invoices","裝箱單":"Packing Lists","代理採購合同":"Agency Agreements","幣種與匯率":"Currencies & Exchange Rates","單據編號規則":"Document Numbering","資料備份與還原":"Backup & Restore","系統設定":"Settings"};
+ const pair=v.match(/\\/\\s*([A-Za-z][^/]*)$/);
+ return pair?pair[1].trim():(menuDict[v]||toEnglish(v));
+}
 function menuHTML(){
  let out="";
  MENU.forEach(g=>{
@@ -952,6 +958,16 @@ function toEnglish(value){
  return s;
 }
 function toTraditionalChinese(value){if(typeof value!=="string")return value;return value.replace(/([\u3400-\u9fff][^<>]*?)\s*\/\s*[A-Za-z][^<>]*/g,"$1");}
+function applyEnglishToDOM(root=document.body){
+ if(!root)return;
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+ const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+ for(const node of nodes){const translated=toEnglish(node.nodeValue);if(translated!==node.nodeValue)node.nodeValue=translated;}
+ const elements=[root,...(root.querySelectorAll?root.querySelectorAll("*"):[])];
+ for(const el of elements){if(!el||!el.getAttribute)continue;
+  for(const attr of ["placeholder","title","aria-label"]){const value=el.getAttribute(attr);if(value){const translated=toEnglish(value);if(translated!==value)el.setAttribute(attr,translated);}}
+ }
+}
 const activeLanguage="en";
 loadDB();menuHTML();renderPage();refreshExchangeRate();
 document.documentElement.lang="en";
