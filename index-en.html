@@ -391,8 +391,11 @@ function menuText(value){
  const v=String(value);
  if(activeLanguage!=="en")return toTraditionalChinese(v.split(" / ")[0]);
  const menuDict={"業務管理":"Business Management","採購管理":"Procurement Management","單據管理":"Document Management","系統管理":"System Management","業務總覽":"Dashboard","客戶管理":"Customer Management","供應商管理":"Supplier Management","產品資料":"Product Management","產品報價":"Product Quotations","形式發票":"Proforma Invoices","裝箱單":"Packing Lists","代理採購合同":"Agency Agreements","幣種與匯率":"Currencies & Exchange Rates","單據編號規則":"Document Numbering","資料備份與還原":"Backup & Restore","系統設定":"Settings"};
- const pair=v.match(/\/\s*([A-Za-z][^/]*)$/);
- return pair?pair[1].trim():(menuDict[v]||toEnglish(v));
+  const slashAt=v.lastIndexOf("/");
+  const rightPart=slashAt>=0?v.slice(slashAt+1).trim():"";
+  const hasEnglishHalf=slashAt>=0&&/[A-Za-z]/.test(rightPart);
+  const englishHalf=hasEnglishHalf?rightPart:"";
+  return hasEnglishHalf?englishHalf:(menuDict[v]||toEnglish(v));
 }
 function menuHTML(){
  let out="";
