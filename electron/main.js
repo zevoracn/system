@@ -20,6 +20,10 @@ function createWindow() {
 
   win.loadFile(path.join(__dirname, "..", "index.html"));
   win.webContents.setWindowOpenHandler(({ url }) => {
+    // Allow the app's temporary about:blank window used to prepare printable PDF documents.
+    if (url === "about:blank") {
+      return { action: "allow" };
+    }
     if (url.startsWith("https://") || url.startsWith("http://")) {
       shell.openExternal(url);
     }
