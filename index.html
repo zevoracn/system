@@ -171,7 +171,7 @@ tr:hover td{background:#FCFDFB}
   </div>
   <div id="navigation"></div>
   <div class="sidebar-bottom">
-   VERSION 1.1.2 · TRADITIONAL CHINESE EDITION<br>
+   VERSION 1.1.2<br>
    © ZEVORA CHINA SOURCING
   </div>
  </aside>
@@ -182,7 +182,7 @@ tr:hover td{background:#FCFDFB}
     <select id="currency" onchange="setCurrency(this.value)">
      <option>USD</option><option>CNY</option>
     </select>
-    <span class="language-select">繁體中文</span><div class="avatar">ZV</div>
+    <select id="languageSelect" class="language-select" aria-label="System language" onchange="setLanguage(this.value)"><option value="zh-TW">繁體中文</option><option value="en">English</option></select><div class="avatar">ZV</div>
    </div>
   </header>
   <section class="content" id="page"></section>
@@ -387,7 +387,7 @@ function setCurrency(v){currency=v;showToast("報價幣種 / Currency: "+v)}
 function esc(v){
  return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
-function menuText(value){return String(value).split(" / ")[0];}
+function menuText(value){return activeLanguage==="en"?toEnglish(String(value)):toTraditionalChinese(String(value).split(" / ")[0]);}
 function menuHTML(){
  let out="";
  MENU.forEach(g=>{
@@ -934,14 +934,9 @@ function importBackup(){
  };
  reader.readAsText(file);
 }
-const activeLanguage="zh-TW";
-localStorage.setItem("zevora_language","zh-TW");
+const activeLanguage=localStorage.getItem("zevora_language")||"zh-TW";
 document.documentElement.lang=activeLanguage;
-function setLanguage(language){
- if(!["zh-TW","en"].includes(language))return;
- localStorage.setItem("zevora_language",language);
- location.reload();
-}
+function setLanguage(language){if(!["zh-TW","en"].includes(language))return;localStorage.setItem("zevora_language",language);location.reload();}
 
 // English edition display translator. User-entered values and stored records are never modified.
 function toEnglish(value){
@@ -971,9 +966,8 @@ const englishObserver=new MutationObserver(records=>{for(const rec of records){i
 loadDB();menuHTML();renderPage();refreshExchangeRate();
 const languageSelect=document.getElementById("languageSelect");
 if(languageSelect)languageSelect.value=activeLanguage;
-applyTraditionalChineseToDOM();
-const chineseObserver=new MutationObserver(records=>{for(const rec of records){if(rec.type==="childList")rec.addedNodes.forEach(n=>{if(n.nodeType===Node.TEXT_NODE)n.nodeValue=toTraditionalChinese(n.nodeValue);else if(n.nodeType===Node.ELEMENT_NODE)applyTraditionalChineseToDOM(n);});else if(rec.type==="characterData")rec.target.nodeValue=toTraditionalChinese(rec.target.nodeValue);}});
-chineseObserver.observe(document.body,{subtree:true,childList:true,characterData:true});
+if(activeLanguage==="en"){applyEnglishToDOM();englishObserver.observe(document.body,{subtree:true,childList:true,characterData:true});}
+else{applyTraditionalChineseToDOM();const chineseObserver=new MutationObserver(records=>{for(const rec of records){if(rec.type==="childList")rec.addedNodes.forEach(n=>{if(n.nodeType===Node.TEXT_NODE)n.nodeValue=toTraditionalChinese(n.nodeValue);else if(n.nodeType===Node.ELEMENT_NODE)applyTraditionalChineseToDOM(n);});else if(rec.type==="characterData")rec.target.nodeValue=toTraditionalChinese(rec.target.nodeValue);}});chineseObserver.observe(document.body,{subtree:true,childList:true,characterData:true});}
 </script>
 </body>
 </html>
