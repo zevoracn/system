@@ -483,7 +483,7 @@ function quick(icon,name,target){
  <div class="quick-icon">${icon}</div><div class="quick-name">${name}</div>
  <div class="quick-sub">打開模塊 / Open Module</div></div>`;
 }
-function displayOption(v){const m={"Active":"啟用中","Pending":"待處理","Inactive":"已停用","Draft":"草稿","Published":"已發布","Sent":"已發送","Accepted":"已接受","Expired":"已過期","Issued":"已簽發","Paid":"已付款","Cancelled":"已取消","Ready":"就緒","Shipped":"已出貨","In Progress":"處理中","Manufacturer":"製造商","Trading Company":"貿易公司","Agent":"代理商","Bags & Backpacks":"箱包與背包","Camping Gear":"露營裝備","Outdoor Furniture":"戶外家具","Outdoor Apparel & Accessories":"戶外服裝與配件","Outdoor Tools & Equipment":"戶外工具與設備","Travel & Outdoor Lifestyle":"旅行與戶外生活","Other":"其他"};return m[String(v)]||v;}
+function displayOption(v){const m={"Active":"啟用中","Pending":"待處理","Inactive":"已停用","Draft":"草稿","Published":"已發布","Sent":"已發送","Accepted":"已接受","Expired":"已過期","Issued":"已簽發","Paid":"已付款","Cancelled":"已取消","Ready":"已就緒","Shipped":"已出貨","Signed":"已簽署","Completed":"已完成","In Progress":"處理中","Manufacturer":"製造商","Trading Company":"貿易公司","Agent":"代理商","Bags & Backpacks":"箱包與背包","Camping Gear":"露營裝備","Outdoor Furniture":"戶外家具","Outdoor Apparel & Accessories":"戶外服裝與配件","Outdoor Tools & Equipment":"戶外工具與設備","Travel & Outdoor Lifestyle":"旅行與戶外生活","Other":"其他"};return m[String(v)]||v;}
 function statusHTML(s){
  let cls=["Active","Published","Signed","Issued","Completed","Accepted"].includes(s)?"":["Pending","In Progress","Sent","Ready"].includes(s)?"pending":["Inactive","Cancelled","Expired"].includes(s)?"inactive":"draft";
  return `<span class="status ${cls}">${esc(displayOption(s||"Draft"))}</span>`;
@@ -642,13 +642,13 @@ function fieldHTML(f,value,isNew){
  let [key,label,type,options]=f;
  let val=esc(value||"");
  if(key==="code"&&isNew)val=makeCode(current);
- if(key==="registrationDate")return `<div class="field"><label>${label}</label><input name="${key}" value="${val||"儲存時自動設定"}" readonly></div>`;
+ if(key==="registrationDate"){const d=new Date(),today=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;return `<div class="field"><label>客戶登記日期</label><input name="${key}" type="text" value="${val||(isNew?today:"")}" readonly></div>`;}
  if(key==="code")return `<div class="field"><label>${label}</label><div style="display:flex;gap:7px"><input name="${key}" value="${val}" required><button type="button" class="btn btn-light btn-small" onclick="document.querySelector('[name=code]').value=makeCode(current,editingIndex)">自動分配</button></div></div>`;
  if(key==="pi"&&current==="Packing Lists (PL)")return `<div class="field"><label>`+label+`</label><select name="pi"><option value="">請選擇已建立的 PI / Select existing PI</option>${(DB["Proforma Invoices (PI)"]||[]).map(x=>`<option value="${esc(x.code)}" ${String(value||"")===String(x.code)?"selected":""}>${esc(x.code)} · ${esc(x.customer||"")}</option>`).join("")}</select></div>`;
  if(key==="customer"&&current==="Agency Agreements")return `<div class="field"><label>`+label+`</label><input name="customer" type="text" value="${val}" placeholder="請輸入委託方公司名稱" required></div>`;
  if(key==="supplier"&&current==="Products")return `<div class="field"><label>${label}</label><select name="supplier"><option value="">請選擇供應商 / Select Supplier</option>${(DB.Suppliers||[]).map(x=>`<option value="${esc(x.code)}" ${value===x.code?"selected":""}>${esc(x.code)} - ${esc(x.name)}</option>`).join("")}</select></div>`;
  if(type==="readonly")return `<div class="field"><label>${label}</label><input class="readonly-field" name="${key}" value="${val}" readonly></div>`;
- if(type==="select")return `<div class="field"><label>${label}</label><select name="${key}" required>${key==="customerSource"||key==="customerCategory"?`<option value="">Select...</option>`:""}${(options||"").split(",").map(x=>`<option value="${esc(x)}" ${value===x?"selected":""}>${esc(x)}</option>`).join("")}</select></div>`;
+ if(type==="select")return `<div class="field"><label>${label}</label><select name="${key}" required>${key==="customerSource"||key==="customerCategory"?`<option value="">Select...</option>`:""}${(options||"").split(",").map(x=>`<option value="${esc(x)}" ${value===x?"selected":""}>${esc(displayOption(x))}</option>`).join("")}</select></div>`;
  if(type==="textarea")return `<div class="field full"><label>${label}</label><textarea name="${key}" ${/^(notes|memo|remark)$/i.test(key)?"":"required"}>${val}</textarea></div>`;
  if(type==="date")return `<div class="field"><label>${label}</label><div class="date-field-control" onclick="const input=this.querySelector('input[type=date]');if(input&&input.showPicker)input.showPicker()"><span class="date-value">${val||"選擇日期"}</span><span class="date-icon">▦</span><input name="${key}" type="date" value="${val}" aria-label="${label}" title="選擇日期" onchange="updateDateFieldDisplay(this)" oninput="updateDateFieldDisplay(this)"></div></div>`;
  return `<div class="field"><label>${label}</label><input name="${key}" type="${type==="number"?"number":"text"}" value="${val}" ${/^(notes|memo|remark)$/i.test(key)?"":"required"}></div>`;
@@ -668,7 +668,7 @@ function showForm(record){
  schema.fields.forEach(f=>{
   if(current==="Packing Lists (PL)"&&["cartons","gross","net","cbm"].includes(f[0])){html+=fieldHTML(f,record?.[f[0]]||"",isNew);return;}
   if(current==="Agency Agreements"&&f[0]==="status"){
-   html+=`<div class="field"><label>狀態 / Status（根據合同期限自動判定）</label><input class="readonly-field" name="status" value="${esc(contractStatus(record?.term||""))}" readonly></div>`;return;
+   html+=`<div class="field"><label>狀態 / Status（根據合同期限自動判定）</label><input class="readonly-field" name="status" value="${esc(displayOption(contractStatus(record?.term||"")))}" readonly></div>`;return;
   }
   if(current==="Agency Agreements"&&f[0]==="paymentOther"){
    html+=`<div class="field" id="paymentOtherWrap" style="display:${record?.payment==="Other"?"flex":"none"}"><label>其他付款方式 / Other Payment Method</label><input name="paymentOther" value="${esc(record?.paymentOther||"")}" placeholder="請填寫付款方式"></div>`;return;
@@ -774,7 +774,7 @@ function saveRecord(e){
  schema.fields.forEach(f=>{let el=document.querySelector(`[name="${f[0]}"]`);data[f[0]]=el?el.value:"";});
  if(current==="Customers"){
   if(["Social Media","Other"].includes(data.customerSource)&&!String(data.customerSourceNote||"").trim()){alert("Please provide source details for Social Media or Other.");return;}
-  data.registrationDate=editingIndex===null?new Date().toLocaleString():(DB[current][editingIndex]?.registrationDate||new Date().toLocaleString());
+  const d=new Date();const today=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;data.registrationDate=editingIndex===null?(data.registrationDate||today):(DB[current][editingIndex]?.registrationDate||data.registrationDate||today);
  }
  if(current==="Proforma Invoices (PI)"){data.piRows=piRows.map(x=>({...x,amount:(Number(x.quantity)||0)*(Number(x.unitPrice)||0)}));data.items=data.piRows.map(x=>x.product).filter(Boolean).join("\n");data.total=piTotal().toFixed(2);data.deposit=(Number(document.getElementById("piDepositAmount")?.value)||0).toFixed(2);data.balance=(Number(document.getElementById("piBalanceAmount")?.value)||0).toFixed(2);}
  if(current==="Product Quotations"){data.quotationRows=quotationRows.map(x=>({...x}));const goods=quotationRows.reduce((a,r)=>a+(+r.subtotal||0),0);const fee=goods*(Number(data.commissionRate)||0)/100;data.goodsTotal=goods.toFixed(2);data.commissionTotal=fee.toFixed(2);data.total=(goods+fee).toFixed(2);}
