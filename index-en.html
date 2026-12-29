@@ -159,6 +159,12 @@ tr:hover td{background:#FCFDFB}
  .full{grid-column:auto}
 }
 .currency-converter{display:grid;grid-template-columns:repeat(3,minmax(130px,1fr)) minmax(180px,1.2fr);gap:14px;align-items:end;padding:16px;background:#F7FAF7;border:1px solid var(--line);border-radius:9px;margin:15px 0}.conversion-result{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:7px;background:#EAF2EC;min-width:0}.conversion-result span,.conversion-result small{font-size:10px;color:var(--muted)}.conversion-result strong{font-size:20px;color:var(--green);overflow-wrap:anywhere}@media(max-width:850px){.currency-converter{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* English date fields: keep the calendar control visible while hiding localized date text. */
+.date-picker-only{color:transparent!important;text-shadow:none!important;cursor:pointer;}
+.date-picker-only::-webkit-datetime-edit{color:transparent!important;}
+.date-picker-only::-webkit-calendar-picker-indicator{opacity:1;cursor:pointer;}
+.date-picker-only::-webkit-clear-button{display:none;}
 </style>
 </head>
 <body>
@@ -560,7 +566,8 @@ function fieldHTML(f,value,isNew){
  if(type==="readonly")return `<div class="field"><label>${label}</label><input class="readonly-field" name="${key}" value="${val}" readonly></div>`;
  if(type==="select")return `<div class="field"><label>${label}</label><select name="${key}">${(options||"").split(",").map(x=>`<option ${value===x?"selected":""}>${esc(x)}</option>`).join("")}</select></div>`;
  if(type==="textarea")return `<div class="field full"><label>${label}</label><textarea name="${key}">${val}</textarea></div>`;
- return `<div class="field"><label>${label}</label><input name="${key}" type="${type==="date"?"date":type==="number"?"number":"text"}" value="${val}"></div>`;
+ if(type==="date")return `<div class="field"><label>${label}</label><input class="date-picker-only" name="${key}" type="date" value="${val}" onclick="if(this.showPicker)this.showPicker()" aria-label="${label}" title="Select date"></div>`;
+ return `<div class="field"><label>${label}</label><input name="${key}" type="${type==="number"?"number":"text"}" value="${val}"></div>`;
 }
 function showForm(record){
  let schema=SCHEMAS[current];
