@@ -912,21 +912,22 @@ function changeExchangeBase(v){exchangeBase=v;localStorage.setItem("zevora_excha
 function calculateCurrencyConversion(){const amount=Number(document.getElementById("convertAmount")?.value)||0,from=document.getElementById("convertFrom")?.value,to=document.getElementById("convertTo")?.value,result=document.getElementById("convertedAmount"),rateText=document.getElementById("conversionRate");if(!result||!from||!to)return;const rates=exchangeRates?.rates;if(!rates||!rates[from]||!rates[to]){result.textContent="—";if(rateText)rateText.textContent="Waiting for live rates…";return;}const rate=rates[to]/rates[from];result.textContent=(amount*rate).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:4})+" "+to;if(rateText)rateText.textContent="1 "+from+" = "+rate.toFixed(6)+" "+to;}
 async function refreshExchangeRate(){const el=document.getElementById("rateDisplay");if(el)el.textContent="正在獲取匯率… / Loading…";try{const res=await fetch("https://open.er-api.com/v6/latest/"+encodeURIComponent(exchangeBase));if(!res.ok)throw Error("network");const data=await res.json();if(data.result!=="success")throw Error("rate");exchangeRates={base:exchangeBase,rates:data.rates,updatedAt:data.time_last_update_utc};localStorage.setItem("zevora_exchange_rates",JSON.stringify(exchangeRates));const codes=["USD","EUR","CNY","JPY","GBP","AUD","CAD","CHF","HKD","SGD"].filter(c=>c!==exchangeBase);calculateCurrencyConversion();if(el)el.innerHTML=`<b>1 ${esc(exchangeBase)}</b><div class="table-wrap"><table><thead><tr><th>幣種 / Currency</th><th>參考匯率 / Rate</th></tr></thead><tbody>${codes.map(c=>`<tr><td>${c}</td><td>${data.rates[c]===undefined?"—":Number(data.rates[c]).toFixed(4)}</td></tr>`).join("")}</tbody></table></div><div class="small-help">Updated: ${esc(data.time_last_update_utc)}</div>`;}catch(e){try{exchangeRates=JSON.parse(localStorage.getItem("zevora_exchange_rates")||"{}");}catch(_){}if(el)el.textContent="匯率暫時無法獲取，請檢查網絡。 / Exchange rate unavailable.";}}
 function renderBackup(){
- document.getElementById("page").innerHTML=
- heading("Backup & Restore","Export and restore your local system data.")
- +`<div class="panel"><div class="panel-title">Data Backup</div>
- <p class="subtitle">Export the data stored in this browser as a JSON file.</p>
- <button class="btn" onclick="exportBackup()">Export Backup</button>
- </div><div class="panel"><div class="panel-title">Restore Data</div>
- <input type="file" id="restoreFile" accept=".json">
- <br><br><button class="btn btn-light" onclick="importBackup()">Import Backup</button>
- <div class="detail-note">Note: Preview data is stored in this browser. The desktop edition will use a SQLite database and separate backup files.</div>
- </div>`;
- <button class="btn" onclick="exportBackup()">導出備份 / Export Backup</button>
- </div><div class="panel"><div class="panel-title">恢複數據 / Restore Data</div>
- <input type="file" id="restoreFile" accept=".json">
- <br><br><button class="btn btn-light" onclick="importBackup()">導入備份 / Import Backup</button>
- <div class="detail-note">提示：本地預覽數據僅保存在當前瀏覽器。正式版會採用 SQLite 數據庫和獨立備份文件。</div>
+ document.getElementById("page").innerHTML =
+ heading("Backup & Restore","Export and restore your local system data.") +
+ `<div class="panel">
+   <div class="panel-title">Data Backup</div>
+   <p class="subtitle">Export the data stored in this browser as a JSON file.</p>
+   <button class="btn" onclick="exportBackup()">Export Backup</button>
+ </div>
+ <div class="panel">
+   <div class="panel-title">Restore Data</div>
+   <input type="file" id="restoreFile" accept=".json">
+   <br><br>
+   <button class="btn btn-light" onclick="importBackup()">Import Backup</button>
+   <div class="detail-note">
+     Note: Preview data is stored in this browser.
+     The desktop edition will use a SQLite database and separate backup files.
+   </div>
  </div>`;
 }
 function exportBackup(){
