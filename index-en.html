@@ -435,39 +435,39 @@ function renderPage(){
 function renderDashboard(){
  let count=k=>(DB[k]||[]).length;
  document.getElementById("page").innerHTML=
- heading("業務總覽 / Business Overview","ZEVORA 採購業務管理中心 / Sourcing Management Workspace")
+ heading("Business Overview","ZEVORA Sourcing Management Workspace")
  +`<div class="stats">
- ${stat("供應商 / Suppliers",count("Suppliers"),"供應商檔案")}
- ${stat("產品 / Products",count("Products"),"產品資料")}
- ${stat("客戶 / Customers",count("Customers"),"客戶檔案")}
- ${stat("綜合報價 / Quotations",count("Product Quotations"),"報價記錄")}
+ ${stat("Suppliers",count("Suppliers"),"Supplier Records")}
+ ${stat("Products",count("Products"),"Product Records")}
+ ${stat("Customers",count("Customers"),"Customer Records")}
+ ${stat("Quotations",count("Product Quotations"),"Quotation Records")}
  </div>
- <div class="panel"><div class="panel-title">快捷操作 / Quick Actions</div>
+ <div class="panel"><div class="panel-title">Quick Actions</div>
  <div class="quick-grid">
- ${quick("♧","新增供應商 / Add Supplier","Suppliers")}
- ${quick("▦","新增產品 / Add Product","Products")}
- ${quick("▧","創建產品報價 / New Quotation","Product Quotations")}
- ${quick("▤","創建 PI / Create PI","Proforma Invoices (PI)")}
+ ${quick("♧","Add Supplier","Suppliers")}
+ ${quick("▦","Add Product","Products")}
+ ${quick("▧","New Quotation","Product Quotations")}
+ ${quick("▤","Create PI","Proforma Invoices (PI)")}
  </div></div>
- <div class="panel"><div class="panel-title">業務模塊 / Business Modules</div>
+ <div class="panel"><div class="panel-title">Business Modules</div>
  <div class="quick-grid">
- ${quick("▧","綜合報價 / Quotation","Product Quotations")}
- ${quick("▤","裝箱單 / Packing List","Packing Lists (PL)")}
- ${quick("✎","代理合同 / Agency Agreement","Agency Agreements")}
+ ${quick("▧","Quotations","Product Quotations")}
+ ${quick("▤","Packing Lists","Packing Lists (PL)")}
+ ${quick("✎","Agency Agreements","Agency Agreements")}
  </div></div>
- <div class="panel"><div class="panel-title">系統說明 / System Information</div>
+ <div class="panel"><div class="panel-title">System Information</div>
  <div class="detail-note">
  ZEVORA Local Management System is a business management tool designed for sourcing, procurement, and international trade operations.
-Key Features:
-· Customer, Supplier & Product Management
-· Quotations, Proforma Invoices & Packing Lists
-· Agency Procurement Agreements
-· Multi-Currency Management
-· Document Numbering
-· Data Backup & Restore
-· PDF & Excel Export
-System Support:
-Traditional Chinese and English interfaces, with USD and CNY currency support.</div></div>`;
+ Key Features:
+ · Customer, Supplier & Product Management
+ · Quotations, Proforma Invoices & Packing Lists
+ · Agency Procurement Agreements
+ · Multi-Currency Management
+ · Document Numbering
+ · Data Backup & Restore
+ · PDF & Excel Export
+ System Support:
+ Traditional Chinese and English interfaces, with USD and CNY currency support.</div></div>`;
 }
 function stat(label,value,note){
  return `<div class="card"><div class="stat-label">${label}</div>
@@ -932,7 +932,9 @@ function renderBackup(){
  </div>
  <div class="panel">
    <div class="panel-title">Restore Data</div>
-   <input type="file" id="restoreFile" accept=".json">
+   <label class="btn btn-light" for="restoreFile">Choose Backup File</label>
+   <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="updateRestoreFileName(this)">
+   <span id="restoreFileName" class="subtitle" style="margin-left:10px">No file selected</span>
    <br><br>
    <button class="btn btn-light" onclick="importBackup()">Import Backup</button>
    <div class="detail-note">
@@ -946,6 +948,11 @@ function exportBackup(){
  let a=document.createElement("a");a.href=URL.createObjectURL(blob);
  a.download="ZEVORA-preview-backup.json";a.click();URL.revokeObjectURL(a.href);
  showToast("備份文件已導出 / Backup exported");
+}
+function updateRestoreFileName(input){
+ const file=input.files&&input.files[0];
+ const label=document.getElementById("restoreFileName");
+ if(label)label.textContent=file?file.name:"No file selected";
 }
 function importBackup(){
  let file=document.getElementById("restoreFile").files[0];
