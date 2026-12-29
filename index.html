@@ -695,7 +695,8 @@ function renderDetail(){
 function renderQuotationDetail(r){return `<div class="panel"><div class="panel-title">產品明細 / Quotation Items</div><div class="table-wrap"><table><thead><tr><th>產品 / Product</th><th>規格 / Description</th><th>單價 / Unit Price</th><th>數量 / Qty</th><th>小計 / Subtotal</th></tr></thead><tbody>${(r.quotationRows||[]).map(x=>`<tr><td>${esc(x.product)}</td><td>${esc(x.description)}</td><td>${Number(x.unitPrice||0).toFixed(2)}</td><td>${x.quantity||0}</td><td>${Number(x.subtotal||0).toFixed(2)}</td></tr>`).join("")}</tbody></table></div><p>產品小計: ${esc(r.goodsTotal||0)} · 傭金 ${esc(r.commissionRate||0)}%: ${esc(r.commissionTotal||0)} · <b>總計: ${esc(r.total||0)} ${esc(r.currency||"")}</b></p></div>`;}
 function renderPackingDetail(rows){return `<div class="panel"><div class="panel-title">裝箱明細 / Packing Details</div><div class="table-wrap"><table><thead><tr><th>產品名稱</th><th>顏色規格</th><th>箱數</th><th>箱規 CM</th><th>毛重 KG</th><th>淨重 KG</th><th>CBM</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.spec)}</td><td>${r.cartons||0}</td><td>${r.l||0} × ${r.w||0} × ${r.h||0}</td><td>${r.gross||0}</td><td>${r.net||0}</td><td>${Number(r.cbm||0).toFixed(3)}</td></tr>`).join("")}</tbody></table></div></div>`;}
 function renderFeeDetail(rows,total,currency){return `<div class="panel"><div class="panel-title">代理費用明細 / Agency Fee Details</div><div class="table-wrap"><table><thead><tr><th>項目 / Item</th><th>單價 / Unit Price</th><th>數量 / Quantity</th><th>小計 / Subtotal</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.item)}</td><td>${Number(r.unitPrice||0).toFixed(2)}</td><td>${r.quantity||0}</td><td>${Number(r.subtotal||0).toFixed(2)}</td></tr>`).join("")}</tbody></table></div><div class="line-totals">合計 / Total: ${esc(currency||"")} ${Number(total||0).toFixed(2)}</div></div>`;}
-function pdfPopupBlocked(){alert("瀏覽器已阻止 PDF 列印視窗。請在網址列右側允許此網站的彈出式視窗，然後重新點擊匯出。\n\nYour browser blocked the PDF print window. Please allow pop-ups for this site, then export again.");}
+function pdfPopupBlocked(){alert("無法開啟 PDF 保存視窗。請允許此網站開啟彈出式視窗後，再重新匯出。\n\nThe PDF save window was blocked. Allow pop-ups for this site, then export again.");}
+function remindSavePDF(){alert("即將開啟 PDF 保存視窗。請在列印視窗的「目的地 / Destination」選擇「另存為 PDF / Save as PDF」，再選擇本機保存位置。\n\nThe PDF save window will open. In the print dialog, choose “Save as PDF” under Destination, then select a folder on your computer.");}
 function exportRecordPDF(i){
  const r=DB[current][i],schema=SCHEMAS[current];if(!r||!schema)return;
  const escHTML=v=>esc(v??"");
@@ -756,7 +757,7 @@ thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}h
   html+=`<h2>SIGNATURES</h2><table class="signature"><tbody><tr><th>Principal</th><th>Agent</th></tr><tr><td>Signature<br><br>Name<br><br>Date</td><td>Signature<br><br>Name<br><br>Date</td></tr></tbody></table>`;
  }
  html+=`</body></html>`;
- const w=window.open("","_blank");if(!w){pdfPopupBlocked();return;}w.document.open();w.document.write(html);w.document.close();w.document.title=String(r.code||title||"ZEVORA").replace(/[\\/:*?"<>|]/g,"_");w.focus();const waitImages=Promise.all(Array.from(w.document.images).map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;})));waitImages.then(()=>setTimeout(()=>w.print(),120));
+ const w=window.open("","_blank");if(!w){pdfPopupBlocked();return;}w.document.open();w.document.write(html);w.document.close();w.document.title=String(r.code||title||"ZEVORA").replace(/[\\/:*?"<>|]/g,"_");w.focus();const waitImages=Promise.all(Array.from(w.document.images).map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;})));waitImages.then(()=>setTimeout(()=>{remindSavePDF();w.print();},120));
 }
 function exportBatchPDF(){
  const module=current;
@@ -778,7 +779,7 @@ function exportBatchPDF(){
  @page{size:A4;margin:14mm}*{box-sizing:border-box}body{font:10px Arial,sans-serif;color:#34443D;margin:0;line-height:1.5}h1{font-size:15px;color:#244B42;margin:0 0 5px}.sub{font-size:9px;color:#748279}.rule{height:2px;background:#4F8F78;margin:8px 0 16px}table{width:100%;border-collapse:collapse;border-spacing:0;table-layout:fixed;border:0;margin:8px 0}th,td{padding:8px 9px;text-align:left;vertical-align:top;overflow-wrap:anywhere;font-size:9px;border:0.65pt solid #CBD6CE!important}th{width:32%;background:#E7F0E9;font-weight:600}.record{break-after:page;page-break-after:always}.record:last-child{break-after:auto;page-break-after:auto}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
  </style></head><body>${pages}</body></html>`;
  const w=window.open("","_blank");if(!w){pdfPopupBlocked();return;}
- w.document.open();w.document.write(html);w.document.close();w.document.title=filename;w.focus();setTimeout(()=>w.print(),250);
+ w.document.open();w.document.write(html);w.document.close();w.document.title=filename;w.focus();setTimeout(()=>{remindSavePDF();w.print();},250);
 }
 function exportBatchExcel(){
  const module=current;
