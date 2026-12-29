@@ -171,7 +171,7 @@ tr:hover td{background:#FCFDFB}
   </div>
   <div id="navigation"></div>
   <div class="sidebar-bottom">
-   VERSION 1.1 · HTML PREVIEW<br>
+   VERSION 1.1.2 · TRADITIONAL CHINESE EDITION<br>
    © ZEVORA CHINA SOURCING
   </div>
  </aside>
@@ -182,7 +182,7 @@ tr:hover td{background:#FCFDFB}
     <select id="currency" onchange="setCurrency(this.value)">
      <option>USD</option><option>CNY</option>
     </select>
-    <select id="languageSelect" class="language-select" aria-label="System language" onchange="setLanguage(this.value)"><option value="zh-TW">繁體中文</option><option value="en">English</option></select><div class="avatar">ZV</div>
+    <span class="language-select">繁體中文</span><div class="avatar">ZV</div>
    </div>
   </header>
   <section class="content" id="page"></section>
@@ -387,7 +387,7 @@ function setCurrency(v){currency=v;showToast("報價幣種 / Currency: "+v)}
 function esc(v){
  return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
-function menuText(value){return (localStorage.getItem("zevora_language")||"zh-TW")==="zh-TW"?String(value).split(" / ")[0]:String(value);}
+function menuText(value){return String(value).split(" / ")[0];}
 function menuHTML(){
  let out="";
  MENU.forEach(g=>{
@@ -763,7 +763,7 @@ thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}h
   html+=`<h2>SIGNATURES</h2><table class="signature"><tbody><tr><th>Principal</th><th>Agent</th></tr><tr><td>Signature<br><br>Name<br><br>Date</td><td>Signature<br><br>Name<br><br>Date</td></tr></tbody></table>`;
  }
  html+=`</body></html>`;
- const w=window.open("","_blank");if(!w){pdfPopupBlocked();return;}w.document.open();w.document.write(html);w.document.close();w.document.title=String(r.code||title||"ZEVORA").replace(/[\\/:*?"<>|]/g,"_");w.focus();const waitImages=Promise.all(Array.from(w.document.images).map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;})));waitImages.then(()=>setTimeout(()=>{remindSavePDF();w.print();},120));
+ const w=window.open("","_blank");if(!w){pdfPopupBlocked();return;}w.document.open();w.document.write(html);w.document.close();w.document.title=String(r.code||title||"ZEVORA").replace(/[\\/:*?"<>|]/g,"_");w.focus();const waitImages=Promise.all(Array.from(w.document.images).map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;})));waitImages.then(()=>setTimeout(()=>{alert("請在列印視窗選擇「另存為 PDF」，保存到本機。若彈出視窗被阻止，請允許此網站開啟彈出式視窗。");w.print();},120));
 }
 function exportBatchPDF(){
  const module=current;
@@ -785,7 +785,7 @@ function exportBatchPDF(){
  @page{size:A4;margin:14mm}*{box-sizing:border-box}body{font:10px Arial,sans-serif;color:#34443D;margin:0;line-height:1.5}h1{font-size:15px;color:#244B42;margin:0 0 5px}.sub{font-size:9px;color:#748279}.rule{height:2px;background:#4F8F78;margin:8px 0 16px}table{width:100%;border-collapse:collapse;border-spacing:0;table-layout:fixed;border:0;margin:8px 0}th,td{padding:8px 9px;text-align:left;vertical-align:top;overflow-wrap:anywhere;font-size:9px;border:0.65pt solid #CBD6CE!important}th{width:32%;background:#E7F0E9;font-weight:600}.record{break-after:page;page-break-after:always}.record:last-child{break-after:auto;page-break-after:auto}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
  </style></head><body>${pages}</body></html>`;
  const w=window.open("","_blank");if(!w){pdfPopupBlocked();return;}
- w.document.open();w.document.write(html);w.document.close();w.document.title=filename;w.focus();setTimeout(()=>{remindSavePDF();w.print();},250);
+ w.document.open();w.document.write(html);w.document.close();w.document.title=filename;w.focus();setTimeout(()=>{alert("請在列印視窗選擇「另存為 PDF」，保存到本機。若彈出視窗被阻止，請允許此網站開啟彈出式視窗。");w.print();},250);
 }
 function exportBatchExcel(){
  const module=current;
@@ -934,7 +934,8 @@ function importBackup(){
  };
  reader.readAsText(file);
 }
-const activeLanguage=localStorage.getItem("zevora_language")||"zh-TW";
+const activeLanguage="zh-TW";
+localStorage.setItem("zevora_language","zh-TW");
 document.documentElement.lang=activeLanguage;
 function setLanguage(language){
  if(!["zh-TW","en"].includes(language))return;
@@ -959,6 +960,8 @@ function toEnglish(value){
  for(const [a,b] of Object.entries(dict))s=s.split(a).join(b);
  return s;
 }
+function toTraditionalChinese(value){if(typeof value!=="string")return value;return value.replace(/([\u3400-\u9fff][^<>]*?)\s*\/\s*[A-Za-z][^<>]*/g,"$1");}
+function applyTraditionalChineseToDOM(root=document.body){const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node;while(node=walker.nextNode())node.nodeValue=toTraditionalChinese(node.nodeValue);root.querySelectorAll("input[placeholder],textarea[placeholder],option,title").forEach(el=>{if(el.placeholder)el.placeholder=toTraditionalChinese(el.placeholder);if(el.textContent)el.textContent=toTraditionalChinese(el.textContent);});}
 function applyEnglishToDOM(root=document.body){
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node;while(node=walker.nextNode()){if(/[\u3400-\u9fff]/.test(node.nodeValue)){const translated=toEnglish(node.nodeValue);if(translated!==node.nodeValue)node.nodeValue=translated;}}
  root.querySelectorAll('input[placeholder],textarea[placeholder],option,title').forEach(el=>{if(el.placeholder)el.placeholder=toEnglish(el.placeholder);if(el.textContent)el.textContent=toEnglish(el.textContent);if(el.title)el.title=toEnglish(el.title);});
@@ -968,10 +971,9 @@ const englishObserver=new MutationObserver(records=>{for(const rec of records){i
 loadDB();menuHTML();renderPage();refreshExchangeRate();
 const languageSelect=document.getElementById("languageSelect");
 if(languageSelect)languageSelect.value=activeLanguage;
-if(activeLanguage==="en"){
- applyEnglishToDOM();
- englishObserver.observe(document.body,{subtree:true,childList:true,characterData:true});
-}
+applyTraditionalChineseToDOM();
+const chineseObserver=new MutationObserver(records=>{for(const rec of records){if(rec.type==="childList")rec.addedNodes.forEach(n=>{if(n.nodeType===Node.TEXT_NODE)n.nodeValue=toTraditionalChinese(n.nodeValue);else if(n.nodeType===Node.ELEMENT_NODE)applyTraditionalChineseToDOM(n);});else if(rec.type==="characterData")rec.target.nodeValue=toTraditionalChinese(rec.target.nodeValue);}});
+chineseObserver.observe(document.body,{subtree:true,childList:true,characterData:true});
 </script>
 </body>
 </html>
