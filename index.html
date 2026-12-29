@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ZEVORA 本地管理系統</title>
+<title>ZEVORA 本地管理系統 1.1</title>
 <script src="./node_modules/xlsx-js-style/dist/xlsx.bundle.js"></script>
 <style>
 :root{
@@ -19,7 +19,7 @@ body{margin:0;background:var(--cream);color:var(--text);
 button,input,select,textarea{font:inherit}
 button{cursor:pointer}
 .app{display:flex;min-height:100vh}
-.sidebar{width:255px;background:var(--green);color:white;
+.sidebar{width:230px;min-width:190px;resize:horizontal;overflow:auto;background:var(--green);color:white;
  padding:22px 14px;flex-shrink:0;display:flex;flex-direction:column}
 .brand{display:flex;align-items:center;gap:12px;padding:5px 8px 25px}
 .brand-mark{width:42px;height:42px;background:var(--mint);color:var(--green);
@@ -45,7 +45,7 @@ button{cursor:pointer}
  border-radius:7px;padding:9px;color:var(--text)}
 .avatar{width:34px;height:34px;border-radius:50%;display:grid;
  place-items:center;background:#E6F0E9;color:var(--green);font-weight:bold}
-.content{padding:29px;max-width:1500px;margin:auto}
+.content{padding:22px;max-width:1360px;margin:auto}
 .page-heading{display:flex;justify-content:space-between;align-items:center;
  gap:15px;margin-bottom:23px}
 h1{font-size:24px;margin:0;color:var(--green)}
@@ -97,7 +97,11 @@ tr:hover td{background:#FCFDFB}
 .field input,.field select,.field textarea{
  width:100%;border:1px solid var(--line);border-radius:7px;
  padding:10px;background:white;color:var(--text);outline:none;font-size:12px}
-.field textarea{min-height:85px;resize:vertical}
+.field textarea{min-height:85px;resize:both;max-width:100%}
+.field input,.field select{resize:horizontal;max-width:100%}
+.panel{resize:both;overflow:auto;min-width:0;max-width:100%}
+.line-editor{max-width:100%;overflow:auto}
+@media(max-width:700px){.modal{min-width:0;width:96vw}}
 .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--green2)}
 .full{grid-column:1/-1}
 .detail-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:17px}
@@ -109,7 +113,7 @@ tr:hover td{background:#FCFDFB}
 .empty{text-align:center;padding:40px;color:var(--muted);font-size:12px}
 .modal-backdrop{position:fixed;inset:0;background:#14251F88;
  display:none;align-items:center;justify-content:center;padding:15px;z-index:50}
-.modal{width:min(1180px,100%);max-height:94vh;overflow:auto;
+.modal{width:min(1020px,96vw);max-width:96vw;max-height:90vh;min-width:620px;resize:both;overflow:auto;
  background:white;border-radius:12px;padding:25px;box-shadow:0 15px 50px #0002}
 .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
 .modal-head h2{font-size:17px;margin:0;color:var(--green)}
@@ -288,11 +292,8 @@ const SCHEMAS={
    ["date","開票日期 / Issue Date","date"],
    ["currency","幣種 / Currency","select","USD,CNY"],
    ["payment","付款條件 / Payment Terms"],
-   ["incoterms","貿易條款 / Incoterms"],
+   ["incoterms","貿易條款 / Incoterms","select","EXW,FCA,FAS,FOB,CFR,CIF,CPT,CIP,DAP,DPU,DDP"],
    ["port","裝運港 / Port of Loading"],
-   ["total","總金額 / Total Amount"],
-   ["deposit","預付款 / Deposit"],
-   ["balance","尾款 / Balance"],
    ["status","狀態 / Status","select","Draft,Issued,Paid,Cancelled"],
    ["notes","備注 / Notes","textarea"]
   ],
@@ -306,7 +307,6 @@ const SCHEMAS={
    ["project","採購項目 / Project"],
    ["pi","PI 編號 / PI Reference"],
    ["date","裝箱日期 / Packing Date","date"],
-   ["marks","嘜頭 / Shipping Marks"],
    ["cartons","總箱數 / Total Cartons","readonly"],
    ["gross","總毛重 KG / Total Gross Weight","readonly"],
    ["net","總淨重 KG / Total Net Weight","readonly"],
@@ -377,13 +377,14 @@ function setCurrency(v){currency=v;showToast("報價幣種 / Currency: "+v)}
 function esc(v){
  return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
+function menuText(value){return activeLanguage==="zh-TW"?String(value).split(" / ")[0]:String(value);}
 function menuHTML(){
  let out="";
  MENU.forEach(g=>{
-  out+=`<div class="nav-group"><div class="nav-title">${g.group}</div>`;
+  out=``<div class="nav-group"><div class="nav-title">${menuText(g.group)}</div>`;
   g.items.forEach(x=>{
    out+=`<div class="nav-item ${current===x[0]?"active":""}" onclick="navigate('${x[0]}')">
-   <span class="nav-icon">${x[2]}</span><span>${x[1]}</span></div>`;
+   <span class="nav-icon">${x[2]}</span><span>${menuText(x[1])}</span></div>`;
   });
   out+="</div>";
  });
@@ -516,6 +517,8 @@ function fieldHTML(f,value,isNew){
  let val=esc(value||"");
  if(key==="code"&&isNew)val=makeCode(current);
  if(key==="code")return `<div class="field"><label>${label}</label><div style="display:flex;gap:7px"><input name="${key}" value="${val}" required><button type="button" class="btn btn-light btn-small" onclick="document.querySelector('[name=code]').value=makeCode(current,editingIndex)">自動分配 / Auto</button></div></div>`;
+ if(key==="pi"&&current==="Packing Lists (PL)")return `<div class="field"><label>`+label+`</label><select name="pi"><option value="">請選擇已建立的 PI / Select existing PI</option>${(DB["Proforma Invoices (PI)"]||[]).map(x=>`<option value="${esc(x.code)}" ${String(value||"")===String(x.code)?"selected":""}>${esc(x.code)} · ${esc(x.customer||"")}</option>`).join("")}</select></div>`;
+ if(key==="customer"&&current==="Agency Agreements")return `<div class="field"><label>`+label+`</label><input name="customer" type="text" value="${val}" placeholder="輸入委託方公司名稱 / Enter Principal name" required></div>`;
  if(key==="supplier"&&current==="Products")return `<div class="field"><label>${label}</label><select name="supplier"><option value="">請選擇供應商 / Select Supplier</option>${(DB.Suppliers||[]).map(x=>`<option value="${esc(x.code)}" ${value===x.code?"selected":""}>${esc(x.code)} - ${esc(x.name)}</option>`).join("")}</select></div>`;
  if(type==="readonly")return `<div class="field"><label>${label}</label><input class="readonly-field" name="${key}" value="${val}" readonly></div>`;
  if(type==="select")return `<div class="field"><label>${label}</label><select name="${key}">${(options||"").split(",").map(x=>`<option ${value===x?"selected":""}>${esc(x)}</option>`).join("")}</select></div>`;
@@ -684,6 +687,7 @@ function renderDetail(){
 function renderQuotationDetail(r){return `<div class="panel"><div class="panel-title">產品明細 / Quotation Items</div><div class="table-wrap"><table><thead><tr><th>產品 / Product</th><th>規格 / Description</th><th>單價 / Unit Price</th><th>數量 / Qty</th><th>小計 / Subtotal</th></tr></thead><tbody>${(r.quotationRows||[]).map(x=>`<tr><td>${esc(x.product)}</td><td>${esc(x.description)}</td><td>${Number(x.unitPrice||0).toFixed(2)}</td><td>${x.quantity||0}</td><td>${Number(x.subtotal||0).toFixed(2)}</td></tr>`).join("")}</tbody></table></div><p>產品小計: ${esc(r.goodsTotal||0)} · 傭金 ${esc(r.commissionRate||0)}%: ${esc(r.commissionTotal||0)} · <b>總計: ${esc(r.total||0)} ${esc(r.currency||"")}</b></p></div>`;}
 function renderPackingDetail(rows){return `<div class="panel"><div class="panel-title">裝箱明細 / Packing Details</div><div class="table-wrap"><table><thead><tr><th>產品名稱</th><th>顏色規格</th><th>箱數</th><th>箱規 CM</th><th>毛重 KG</th><th>淨重 KG</th><th>CBM</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.spec)}</td><td>${r.cartons||0}</td><td>${r.l||0} × ${r.w||0} × ${r.h||0}</td><td>${r.gross||0}</td><td>${r.net||0}</td><td>${Number(r.cbm||0).toFixed(3)}</td></tr>`).join("")}</tbody></table></div></div>`;}
 function renderFeeDetail(rows,total,currency){return `<div class="panel"><div class="panel-title">代理費用明細 / Agency Fee Details</div><div class="table-wrap"><table><thead><tr><th>項目 / Item</th><th>單價 / Unit Price</th><th>數量 / Quantity</th><th>小計 / Subtotal</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.item)}</td><td>${Number(r.unitPrice||0).toFixed(2)}</td><td>${r.quantity||0}</td><td>${Number(r.subtotal||0).toFixed(2)}</td></tr>`).join("")}</tbody></table></div><div class="line-totals">合計 / Total: ${esc(currency||"")} ${Number(total||0).toFixed(2)}</div></div>`;}
+function pdfPopupBlocked(){alert("瀏覽器已阻止 PDF 列印視窗。請在網址列右側允許此網站的彈出式視窗，然後重新點擊匯出。\n\nYour browser blocked the PDF print window. Please allow pop-ups for this site, then export again.");}
 function exportRecordPDF(i){
  const r=DB[current][i],schema=SCHEMAS[current];if(!r||!schema)return;
  const escHTML=v=>esc(v??"");
@@ -743,7 +747,7 @@ thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}h
   html+=`<h2>SIGNATURES</h2><table class="signature"><tbody><tr><th>Principal</th><th>Agent</th></tr><tr><td>Signature<br><br>Name<br><br>Date</td><td>Signature<br><br>Name<br><br>Date</td></tr></tbody></table>`;
  }
  html+=`</body></html>`;
- const w=window.open("","_blank");if(!w){alert("Please allow pop-ups to print or save the PDF.");return;}w.document.open();w.document.write(html);w.document.close();w.document.title=String(r.code||title||"ZEVORA").replace(/[\\/:*?"<>|]/g,"_");w.focus();const waitImages=Promise.all(Array.from(w.document.images).map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;})));waitImages.then(()=>setTimeout(()=>w.print(),120));
+ const w=window.open("","_blank");if(!w){pdfPopupBlocked();return;}w.document.open();w.document.write(html);w.document.close();w.document.title=String(r.code||title||"ZEVORA").replace(/[\\/:*?"<>|]/g,"_");w.focus();const waitImages=Promise.all(Array.from(w.document.images).map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;})));waitImages.then(()=>setTimeout(()=>w.print(),120));
 }
 function exportBatchPDF(){
  const module=current;
@@ -764,7 +768,7 @@ function exportBatchPDF(){
  const html=`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${filename}</title><style>
  @page{size:A4;margin:14mm}*{box-sizing:border-box}body{font:10px Arial,sans-serif;color:#34443D;margin:0;line-height:1.5}h1{font-size:15px;color:#244B42;margin:0 0 5px}.sub{font-size:9px;color:#748279}.rule{height:2px;background:#4F8F78;margin:8px 0 16px}table{width:100%;border-collapse:collapse;border-spacing:0;table-layout:fixed;border:0;margin:8px 0}th,td{padding:8px 9px;text-align:left;vertical-align:top;overflow-wrap:anywhere;font-size:9px;border:0.65pt solid #CBD6CE!important}th{width:32%;background:#E7F0E9;font-weight:600}.record{break-after:page;page-break-after:always}.record:last-child{break-after:auto;page-break-after:auto}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
  </style></head><body>${pages}</body></html>`;
- const w=window.open("","_blank");if(!w){alert("Please allow pop-ups to print or save the PDF.");return;}
+ const w=window.open("","_blank");if(!w){pdfPopupBlocked();return;}
  w.document.open();w.document.write(html);w.document.close();w.document.title=filename;w.focus();setTimeout(()=>w.print(),250);
 }
 function exportBatchExcel(){
