@@ -180,6 +180,12 @@ tr:hover td{background:#FCFDFB}
 /* Proportional scaling for the main content area only. Sidebar and topbar remain unchanged. */
 .content,.modal{zoom:var(--content-scale,1);}
 
+
+/* Keep list-page action buttons grouped and right-aligned. */
+.page-heading .page-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-left:auto;}
+.page-heading .page-actions .btn{white-space:nowrap;}
+@media(max-width:700px){.page-heading{align-items:flex-start;flex-wrap:wrap}.page-heading .page-actions{width:100%;justify-content:flex-end}}
+
 </style>
 </head>
 <body>
@@ -590,9 +596,11 @@ function resetListFilters(){
 function renderList(key){
  let schema=SCHEMAS[key];
  let rows=DB[key]||[];
- let action=button("＋ 新增 / Add New","newRecord()");
- if(["Customers","Suppliers","Products"].includes(key))action+=` <button class="btn btn-light" onclick="exportBatchExcel()">批量導出 Excel / Batch Export Excel</button>`;
- if(key==="Products")action+=` <label class="btn btn-light" style="display:inline-block">批量導入 / Batch Import<input type="file" accept=".csv,.xlsx,.xls" style="display:none" onchange="importProducts(event)"></label>`;
+ let action="";
+ if(["Customers","Suppliers","Products"].includes(key))action+=`<button class="btn btn-light" onclick="exportBatchExcel()">批量導出 Excel / Batch Export Excel</button>`;
+ if(key==="Products")action+=`<label class="btn btn-light" style="display:inline-block">批量導入 / Batch Import<input type="file" accept=".csv,.xlsx,.xls" style="display:none" onchange="importProducts(event)"></label>`;
+ action+=button("＋ 新增 / Add New","newRecord()");
+ if(["Customers","Suppliers","Products"].includes(key))action=`<div class="page-actions">${action}</div>`;
  let title=schema?.title||key;
  let columns=schema?.columns||[];
  appliedFilterConditions=[];
