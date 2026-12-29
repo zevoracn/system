@@ -456,18 +456,25 @@ function renderDashboard(){
  ${quick("✎","Agency Agreements","Agency Agreements")}
  </div></div>
  <div class="panel"><div class="panel-title">System Information</div>
- <div class="detail-note">
- ZEVORA Local Management System is a business management tool designed for sourcing, procurement, and international trade operations.
- Key Features:
- · Customer, Supplier & Product Management
- · Quotations, Proforma Invoices & Packing Lists
- · Agency Procurement Agreements
- · Multi-Currency Management
- · Document Numbering
- · Data Backup & Restore
- · PDF & Excel Export
- System Support:
- Traditional Chinese and English interfaces, with USD and CNY currency support.</div></div>`;
+ <div class="detail-note" style="padding:20px 22px;line-height:1.7">
+  <p style="margin:0 0 18px;font-size:12px">
+   ZEVORA Local Management System brings essential tools together to support sourcing, procurement, and international trade operations.
+  </p>
+  <div style="font-size:12px;font-weight:bold;color:var(--green);margin-bottom:8px">Key Features</div>
+  <ul style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 28px;margin:0 0 20px;padding-left:19px;font-size:11px">
+   <li>Customer, Supplier &amp; Product Management</li>
+   <li>Quotations &amp; Proforma Invoices</li>
+   <li>Packing Lists &amp; Agency Agreements</li>
+   <li>Multi-Currency Management</li>
+   <li>Customizable Document Numbering</li>
+   <li>Data Backup &amp; Restore</li>
+   <li>PDF &amp; Excel Export</li>
+  </ul>
+  <div style="border-top:1px solid var(--line);padding-top:13px">
+   <div style="font-size:12px;font-weight:bold;color:var(--green);margin-bottom:5px">System Support</div>
+   <div style="font-size:11px">Traditional Chinese and English interfaces, with USD and CNY currency support.</div>
+  </div>
+ </div></div>`;
 }
 function stat(label,value,note){
  return `<div class="card"><div class="stat-label">${label}</div>
