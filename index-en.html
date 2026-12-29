@@ -171,7 +171,7 @@ tr:hover td{background:#FCFDFB}
   </div>
   <div id="navigation"></div>
   <div class="sidebar-bottom">
-   VERSION 1.1.2<br>
+   VERSION 1.0<br>
    © ZEVORA CHINA SOURCING
   </div>
  </aside>
@@ -937,18 +937,7 @@ function renderBackup(){
    <p class="subtitle">Export the data stored in this browser as a JSON file.</p>
    <button class="btn" onclick="exportBackup()">Export Backup</button>
  </div>
- <div class="panel">
-   <div class="panel-title">Restore Data</div>
-   <label class="btn btn-light" for="restoreFile">Choose Backup File</label>
-   <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="updateRestoreFileName(this)">
-   <span id="restoreFileName" class="subtitle" style="margin-left:10px">No file selected</span>
-   <br><br>
-   <button class="btn btn-light" onclick="importBackup()">Import Backup</button>
-   <div class="detail-note">
-     Note: Preview data is stored in this browser.
-     The desktop edition will use a SQLite database and separate backup files.
-   </div>
- </div>`;
+`;`;
 }
 function exportBackup(){
  let blob=new Blob([JSON.stringify(DB,null,2)],{type:"application/json"});
