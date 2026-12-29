@@ -171,7 +171,7 @@ tr:hover td{background:#FCFDFB}
   </div>
   <div id="navigation"></div>
   <div class="sidebar-bottom">
-   VERSION 1.1.2 · TRADITIONAL CHINESE EDITION<br>
+   VERSION 1.1.2 · ENGLISH EDITION<br>
    © ZEVORA CHINA SOURCING
   </div>
  </aside>
@@ -763,7 +763,7 @@ thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}h
   html+=`<h2>SIGNATURES</h2><table class="signature"><tbody><tr><th>Principal</th><th>Agent</th></tr><tr><td>Signature<br><br>Name<br><br>Date</td><td>Signature<br><br>Name<br><br>Date</td></tr></tbody></table>`;
  }
  html+=`</body></html>`;
- const w=window.open("","_blank");if(!w){pdfPopupBlocked();return;}w.document.open();w.document.write(html);w.document.close();w.document.title=String(r.code||title||"ZEVORA").replace(/[\\/:*?"<>|]/g,"_");w.focus();const waitImages=Promise.all(Array.from(w.document.images).map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;})));waitImages.then(()=>setTimeout(()=>{alert("請在列印視窗選擇「另存為 PDF」，保存到本機。若彈出視窗被阻止，請允許此網站開啟彈出式視窗。");w.print();},120));
+ const w=window.open("","_blank");if(!w){pdfPopupBlocked();return;}w.document.open();w.document.write(html);w.document.close();w.document.title=String(r.code||title||"ZEVORA").replace(/[\\/:*?"<>|]/g,"_");w.focus();const waitImages=Promise.all(Array.from(w.document.images).map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;})));waitImages.then(()=>setTimeout(()=>{alert("In the print window, choose “Save as PDF” and select a folder on your computer. If the pop-up is blocked, allow pop-ups for this site.");w.print();},120));
 }
 function exportBatchPDF(){
  const module=current;
