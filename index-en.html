@@ -615,7 +615,7 @@ function showForm(record){
  if(current==="Customers"){
   const source=document.querySelector('[name="customerSource"]');
   const sourceNote=document.querySelector('[name="customerSourceNote"]');
-  const syncSourceNote=()=>{if(sourceNote){const required=["Social Media","Other"].includes(source?.value);sourceNote.required=required;sourceNote.closest(".field").style.display=source?.value?"":"none";}};
+  const syncSourceNote=()=>{if(sourceNote){const required=["Social Media","Other"].includes(source?.value);sourceNote.required=required;sourceNote.closest(".field").style.display=required?"":"none";}};
   source?.addEventListener("change",syncSourceNote);syncSourceNote();
  }
  if(current==="Proforma Invoices (PI)"&&!piRows.length)addPIRow();
@@ -697,7 +697,7 @@ function updateFeeTotals(){const total=feeRows.reduce((a,r)=>a+(+r.subtotal||0),
 function saveRecord(e){
  e.preventDefault();
  const form=document.getElementById("recordForm");
- if(form){form.querySelectorAll("input:not([type=hidden]):not([readonly]),select,textarea").forEach(el=>{const visible=el.offsetParent!==null;el.required=visible&&!/^(notes|memo|remark)$/i.test(el.name||"");});if(!form.reportValidity())return;}
+ if(form){form.querySelectorAll("input:not([type=hidden]):not([readonly]),select,textarea").forEach(el=>{const visible=el.offsetParent!==null;el.required=visible&&!/^(notes|memo|remark|customerSourceNote)$/i.test(el.name||"");});if(!form.reportValidity())return;}
  let schema=SCHEMAS[current];let data={};
  schema.fields.forEach(f=>{let el=document.querySelector(`[name="${f[0]}"]`);data[f[0]]=el?el.value:"";});
  if(current==="Customers"){
