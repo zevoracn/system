@@ -306,7 +306,7 @@ const SCHEMAS={
   columns:["code","name","category","supplier","status"]
  },
  "Product Quotations":{
-  prefix:"ZV-QP-",title:"產品報價 / Product Quotations",
+  prefix:"ZV-QP-",title:"產品報價",
   fields:[
    ["code","報價編號 / Quotation No.","readonly"],
    ["customer","客戶 / Customer"],
@@ -483,7 +483,7 @@ function quick(icon,name,target){
  <div class="quick-icon">${icon}</div><div class="quick-name">${name}</div>
  <div class="quick-sub">打開模塊 / Open Module</div></div>`;
 }
-function displayOption(v){const m={"Active":"啟用中","Pending":"待處理","Inactive":"已停用","Draft":"草稿","Published":"已發布","Sent":"已發送","Accepted":"已接受","Expired":"已過期","Issued":"已簽發","Paid":"已付款","Cancelled":"已取消","Ready":"已就緒","Shipped":"已出貨","Signed":"已簽署","Completed":"已完成","In Progress":"處理中","Manufacturer":"製造商","Trading Company":"貿易公司","Agent":"代理商","Bags & Backpacks":"箱包與背包","Camping Gear":"露營裝備","Outdoor Furniture":"戶外家具","Outdoor Apparel & Accessories":"戶外服裝與配件","Outdoor Tools & Equipment":"戶外工具與設備","Travel & Outdoor Lifestyle":"旅行與戶外生活","Other":"其他"};return m[String(v)]||v;}
+function displayOption(v){const m={"Active":"啟用中","Pending":"待處理","Inactive":"已停用","Draft":"草稿","Published":"已發布","Sent":"已發送","Accepted":"已接受","Expired":"已過期","Issued":"已簽發","Paid":"已付款","Cancelled":"已取消","Ready":"已就緒","Shipped":"已出貨","Signed":"已簽署","Completed":"已完成","Valid":"有效","Invalid":"已失效","Pending Dates":"待設定期限","In Progress":"處理中","Manufacturer":"製造商","Trading Company":"貿易公司","Agent":"代理商","Bags & Backpacks":"箱包與背包","Camping Gear":"露營裝備","Outdoor Furniture":"戶外家具","Outdoor Apparel & Accessories":"戶外服裝與配件","Outdoor Tools & Equipment":"戶外工具與設備","Travel & Outdoor Lifestyle":"旅行與戶外生活","Other":"其他"};return m[String(v)]||v;}
 function statusHTML(s){
  let cls=["Active","Published","Signed","Issued","Completed","Accepted"].includes(s)?"":["Pending","In Progress","Sent","Ready"].includes(s)?"pending":["Inactive","Cancelled","Expired"].includes(s)?"inactive":"draft";
  return `<span class="status ${cls}">${esc(displayOption(s||"Draft"))}</span>`;
@@ -663,12 +663,12 @@ function showForm(record){
  quotationRows=Array.isArray(record?.quotationRows)?record.quotationRows.map(x=>({...x})):[ ];
  piRows=Array.isArray(record?.piRows)?record.piRows.map(x=>({...x})):String(record?.items||"").split(/\n/).filter(Boolean).map(x=>({product:x,quantity:"",unit:"",unitPrice:"",amount:"",image:""}));
  piPaymentState={depositPercent:30,balancePercent:70,depositAmount:Number(record?.deposit)||0,balanceAmount:Number(record?.balance)||0};
- let html=`<div class="modal-head"><h2>${isNew?"新增 / Add":"編輯 / Edit"} · ${schema.title}</h2><button class="close" type="button" onclick="closeModal()">×</button></div>
+ let html=`<div class="modal-head"><h2>${isNew?"新增":"編輯"} · ${schema.title}</h2><button class="close" type="button" onclick="closeModal()">×</button></div>
  <form id="recordForm" onsubmit="saveRecord(event)"><div class="form-grid">`;
  schema.fields.forEach(f=>{
   if(current==="Packing Lists (PL)"&&["cartons","gross","net","cbm"].includes(f[0])){html+=fieldHTML(f,record?.[f[0]]||"",isNew);return;}
   if(current==="Agency Agreements"&&f[0]==="status"){
-   html+=`<div class="field"><label>狀態 / Status（根據合同期限自動判定）</label><input class="readonly-field" name="status" value="${esc(displayOption(contractStatus(record?.term||"")))}" readonly></div>`;return;
+   html+=`<div class="field"><label>狀態（根據合同期限自動判定）</label><input class="readonly-field" name="status" value="${esc(displayOption(contractStatus(record?.term||"")))}" readonly></div>`;return;
   }
   if(current==="Agency Agreements"&&f[0]==="paymentOther"){
    html+=`<div class="field" id="paymentOtherWrap" style="display:${record?.payment==="Other"?"flex":"none"}"><label>其他付款方式 / Other Payment Method</label><input name="paymentOther" value="${esc(record?.paymentOther||"")}" placeholder="請填寫付款方式"></div>`;return;
