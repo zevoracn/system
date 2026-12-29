@@ -931,13 +931,12 @@ function calculateCurrencyConversion(){const amount=Number(document.getElementBy
 async function refreshExchangeRate(){const el=document.getElementById("rateDisplay");if(el)el.textContent="正在獲取匯率… / Loading…";try{const res=await fetch("https://open.er-api.com/v6/latest/"+encodeURIComponent(exchangeBase));if(!res.ok)throw Error("network");const data=await res.json();if(data.result!=="success")throw Error("rate");exchangeRates={base:exchangeBase,rates:data.rates,updatedAt:data.time_last_update_utc};localStorage.setItem("zevora_exchange_rates",JSON.stringify(exchangeRates));const codes=["USD","EUR","CNY","JPY","GBP","AUD","CAD","CHF","HKD","SGD"].filter(c=>c!==exchangeBase);calculateCurrencyConversion();if(el)el.innerHTML=`<b>1 ${esc(exchangeBase)}</b><div class="table-wrap"><table><thead><tr><th>幣種 / Currency</th><th>參考匯率 / Rate</th></tr></thead><tbody>${codes.map(c=>`<tr><td>${c}</td><td>${data.rates[c]===undefined?"—":Number(data.rates[c]).toFixed(4)}</td></tr>`).join("")}</tbody></table></div><div class="small-help">Updated: ${esc(data.time_last_update_utc)}</div>`;}catch(e){try{exchangeRates=JSON.parse(localStorage.getItem("zevora_exchange_rates")||"{}");}catch(_){}if(el)el.textContent="匯率暫時無法獲取，請檢查網絡。 / Exchange rate unavailable.";}}
 function renderBackup(){
  document.getElementById("page").innerHTML =
- heading("Backup & Restore","Export and restore your local system data.") +
+ heading("Backup & Restore","Export your local system data.") +
  `<div class="panel">
    <div class="panel-title">Data Backup</div>
    <p class="subtitle">Export the data stored in this browser as a JSON file.</p>
    <button class="btn" onclick="exportBackup()">Export Backup</button>
- </div>
-`;`;
+ </div>`;
 }
 function exportBackup(){
  let blob=new Blob([JSON.stringify(DB,null,2)],{type:"application/json"});
