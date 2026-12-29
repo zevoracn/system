@@ -1,0 +1,51 @@
+{
+  "name": "zevora-local-management",
+  "version": "1.0.0",
+  "description": "ZEVORA Local Management Desktop Application",
+  "author": "ZEVORA CHINA SOURCING",
+  "private": true,
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "dependencies": {
+    "xlsx-js-style": "1.2.0"
+  },
+  "build": {
+    "appId": "com.zevora.localmanagement",
+    "productName": "ZEVORA Local Management",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "index.html",
+      "electron/**/*",
+      "node_modules/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "ZEVORA-Local-Management-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "ZEVORA Local Management"
+    }
+  }
+}
