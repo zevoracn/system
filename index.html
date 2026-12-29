@@ -36,7 +36,7 @@ button{cursor:pointer}
 .nav-icon{width:19px;text-align:center;font-size:15px}
 .sidebar-bottom{margin-top:auto;border-top:1px solid #456052;
  padding:16px 9px 0;color:#AFC1B5;font-size:10px;line-height:1.8}
-.main{flex:1;min-width:0}
+.main{flex:1;min-width:0;resize:horizontal;overflow:auto;max-width:100%}
 .topbar{height:68px;background:white;border-bottom:1px solid var(--line);
  display:flex;align-items:center;justify-content:space-between;padding:0 30px}
 .breadcrumb{font-size:12px;color:var(--muted)}
@@ -45,7 +45,7 @@ button{cursor:pointer}
  border-radius:7px;padding:9px;color:var(--text)}
 .avatar{width:34px;height:34px;border-radius:50%;display:grid;
  place-items:center;background:#E6F0E9;color:var(--green);font-weight:bold}
-.content{padding:22px;max-width:1360px;margin:auto}
+.content{padding:22px;max-width:1360px;margin:auto;resize:both;overflow:auto;min-width:0;min-height:55vh}
 .page-heading{display:flex;justify-content:space-between;align-items:center;
  gap:15px;margin-bottom:23px}
 h1{font-size:24px;margin:0;color:var(--green)}
@@ -99,10 +99,16 @@ tr:hover td{background:#FCFDFB}
  padding:10px;background:white;color:var(--text);outline:none;font-size:12px}
 .field textarea{min-height:85px;resize:both;max-width:100%}
 .field input,.field select{resize:horizontal;max-width:100%}
-.field{resize:both;overflow:auto;min-width:0;max-width:100%}
+.field{min-width:0;max-width:100%}
 .form-grid{align-items:start}
 .modal-head{position:sticky;top:-25px;background:white;z-index:2;padding:5px 0}
-.panel{resize:both;overflow:auto;min-width:0;max-width:100%}
+.panel{resize:both;overflow:auto;min-width:0;max-width:100%;min-height:80px;max-height:80vh}
+.modal{width:min(900px,94vw);min-width:520px;max-height:88vh;padding:20px}
+.form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field textarea{resize:vertical;min-height:90px}
+.field input,.field select{resize:horizontal;min-width:0}
+.line-editor{resize:both;overflow:auto}
+@media(max-width:700px){.modal{min-width:0;width:96vw}.form-grid{grid-template-columns:1fr}}
 .line-editor{max-width:100%;overflow:auto}
 @media(max-width:700px){.modal{min-width:0;width:96vw}}
 .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--green2)}
@@ -131,7 +137,7 @@ tr:hover td{background:#FCFDFB}
  .line-scroll{width:100%;overflow-x:auto;padding-bottom:4px}
  .line-columns{display:grid;gap:7px;align-items:end;margin:10px 0 4px}
  .line-columns span{font-size:10px;font-weight:bold;color:#68776E;line-height:1.35;padding:0 3px}
- .line-columns.packing-columns,.line-row.packing-row{grid-template-columns:1.2fr 1.1fr repeat(7,minmax(78px,1fr)) 34px;min-width:1080px}
+ .line-columns.packing-columns,.line-row.packing-row{grid-template-columns:1.2fr 1.1fr repeat(7,minmax(78px,1fr)) minmax(120px,1.2fr) 34px;min-width:1200px}
  .line-columns.fee-columns,.line-row.fee-row{grid-template-columns:1.5fr 1fr 1fr 1fr 34px;min-width:650px}
  .line-columns.quotation-columns,.line-row.quotation-row{grid-template-columns:1.3fr 1.3fr 1fr .8fr 1fr 34px;min-width:760px}
  .line-row{display:grid;gap:7px;align-items:center;margin:7px 0}
@@ -609,7 +615,7 @@ function updateQuotation(i,k,v){quotationRows[i][k]=["product","description"].in
 function removeQuotationRow(i){quotationRows.splice(i,1);renderQuotationRows();}
 function updateQuotationTotals(){const goods=quotationRows.reduce((a,r)=>a+(+r.subtotal||0),0);const rate=Number(document.querySelector('[name="commissionRate"]')?.value||0);const fee=goods*rate/100;const set=(n,v)=>{const e=document.querySelector(`[name="${n}"]`);if(e)e.value=v.toFixed(2)};set("goodsTotal",goods);set("commissionTotal",fee);set("total",goods+fee);const box=document.getElementById("quotationTotals");if(box)box.textContent=`產品小計 / Goods: ${goods.toFixed(2)} · 傭金 / Commission: ${fee.toFixed(2)} (${rate}%) · 總計 / Total: ${(goods+fee).toFixed(2)}`;}
 function packingEditorHTML(){
- return `<div class="line-editor"><div class="line-editor-head"><span>裝箱明細 / Packing Details（逐行錄入）</span><button type="button" class="btn btn-small" onclick="addPackingRow()">＋ 添加一行 / Add Row</button></div><div class="small-help">箱規單位：CM；重量單位：KG。CBM 按箱規 × 箱數自動計算。 / Dimensions in CM; weights in KG; CBM is calculated automatically.</div><div class="line-scroll"><div class="line-columns packing-columns"><span>產品名稱 / Product</span><span>顏色規格 / Color &amp; Specs</span><span>箱數 / Cartons</span><span>長 / Length (cm)</span><span>寬 / Width (cm)</span><span>高 / Height (cm)</span><span>毛重 / Gross (kg)</span><span>淨重 / Net (kg)</span><span>體積 / CBM（自動）</span><span>操作 / Action</span></div><div id="packingRows"></div></div><div class="line-totals" id="packingTotals">總計 / Totals：0 箱 · GW 0 KG · NW 0 KG · 0.000 CBM</div></div>`;
+ return `<div class="line-editor"><div class="line-editor-head"><span>裝箱明細 / Packing Details（逐行錄入）</span><button type="button" class="btn btn-small" onclick="addPackingRow()">＋ 添加一行 / Add Row</button></div><div class="small-help">箱規單位：CM；重量單位：KG。CBM 按箱規 × 箱數自動計算。 / Dimensions in CM; weights in KG; CBM is calculated automatically.</div><div class="line-scroll"><div class="line-columns packing-columns"><span>產品名稱 / Product</span><span>顏色規格 / Color &amp; Specs</span><span>箱數 / Cartons</span><span>長 / Length (cm)</span><span>寬 / Width (cm)</span><span>高 / Height (cm)</span><span>毛重 / Gross (kg)</span><span>淨重 / Net (kg)</span><span>體積 / CBM（自動）</span><span>備註 / Remark</span><span>操作 / Action</span></div><div id="packingRows"></div></div><div class="line-totals" id="packingTotals">總計 / Totals：0 箱 · GW 0 KG · NW 0 KG · 0.000 CBM</div></div>`;
 }
 function feeEditorHTML(){
  return `<div class="line-editor"><div class="line-editor-head"><span>代理費用明細 / Agency Fee Details</span><button type="button" class="btn btn-small" onclick="addFeeRow()">＋ 添加項目 / Add Item</button></div><div class="line-scroll"><div class="line-columns fee-columns"><span>費用項目 / Item</span><span>單價 / Unit Price</span><span>數量 / Quantity</span><span>小計 / Subtotal（自動計算）</span><span>操作 / Action</span></div><div id="feeRows"></div></div><div class="line-totals" id="feeTotals">合計 / Total: 0.00</div></div>`;
