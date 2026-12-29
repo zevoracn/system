@@ -934,8 +934,8 @@ function importBackup(){
  };
  reader.readAsText(file);
 }
-loadDB();menuHTML();renderPage();refreshExchangeRate();
 const activeLanguage="en";
+loadDB();menuHTML();renderPage();refreshExchangeRate();
 document.documentElement.lang="en";
 applyEnglishToDOM();
 const englishObserver=new MutationObserver(records=>{for(const rec of records){if(rec.type==='childList'){rec.addedNodes.forEach(n=>{if(n.nodeType===Node.TEXT_NODE){const translated=toEnglish(n.nodeValue);if(translated!==n.nodeValue)n.nodeValue=translated;}else if(n.nodeType===Node.ELEMENT_NODE)applyEnglishToDOM(n);});}else if(rec.type==='characterData'){const translated=toEnglish(rec.target.nodeValue);if(translated!==rec.target.nodeValue)rec.target.nodeValue=translated;}}});
